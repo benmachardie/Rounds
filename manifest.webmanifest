@@ -1,11 +1,12 @@
 {
-  "name": "Daily Rounds",
+  "name": "Rounds",
   "short_name": "Rounds",
+  "description": "Routines, money, training, work and growth.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ECF0F6",
-  "theme_color": "#1D4DB0",
+  "background_color": "#F2F2F7",
+  "theme_color": "#F2F2F7",
   "icons": [
     {
       "src": "icon-192.png",
