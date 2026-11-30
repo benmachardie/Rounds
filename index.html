@@ -538,6 +538,37 @@ h1{font-family:var(--display);font-weight:900;font-size:48px;line-height:46px;te
 
 /* payday */
 .payday .acts .btn{flex:0 0 auto;padding:0 26px;width:auto}
+/* main lift guide and supersets */
+.mlc .row{padding-top:14px;padding-bottom:12px}
+.ml-today{padding:2px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.ml-k{font-size:13px;font-weight:600;color:var(--label2)}
+.ml-v{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ml-v b{font-family:var(--display);font-size:46px;font-weight:900;line-height:.95;color:var(--gym);font-variant-numeric:tabular-nums}
+.ml-v span{font-family:var(--display);font-size:26px;font-weight:800;line-height:1}
+.ml-today small{font-size:14px;color:var(--label2);line-height:1.35}
+.ml-sec{padding:14px 16px 16px;border-top:.5px solid var(--sep)}
+.ml-sec h3{margin:0 0 10px;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.ml-sec p{margin:0;font-size:15px;line-height:1.42;color:var(--label2)}
+.wchips{display:flex;flex-wrap:wrap;gap:8px}
+.wchips span{font-size:14px;font-weight:600;padding:7px 12px;border-radius:999px;background:var(--card2);font-variant-numeric:tabular-nums}
+.steps{list-style:none;margin:0;padding:0;counter-reset:st;display:flex;flex-direction:column;gap:10px}
+.steps li{counter-increment:st;display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;font-size:15px;line-height:1.42;color:var(--label2)}
+.steps li::before{content:counter(st);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--gym) 16%,transparent);color:var(--gym);font-family:var(--round);font-weight:700;font-size:13px}
+.steps b{color:var(--label);font-weight:600}
+.watch{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.watch li{position:relative;padding-left:20px;font-size:15px;line-height:1.42;color:var(--label2)}
+.watch li::before{content:"";position:absolute;left:4px;top:.52em;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.ss-h{display:flex;align-items:center;gap:14px;padding:14px 16px 4px}
+.ss-l{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--gym);color:#000;font-family:var(--display);font-size:22px;font-weight:900}
+.ss .rt small{white-space:normal}
+.ss .idx{font-family:var(--round);font-size:12px;font-weight:700}
+.ss-why{margin:0;padding:0 16px 14px 56px;font-size:13px;line-height:1.38;color:var(--label2)}
+.wlist{display:flex;flex-direction:column;gap:8px;width:100%}
+.wrow{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:0;border-radius:16px;background:var(--card);color:var(--label);font:inherit;font-size:17px;font-weight:600;text-align:left;font-variant-numeric:tabular-nums;cursor:pointer}
+.wrow i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--label3)}
+.wrow i svg{width:15px;height:15px}
+.wrow.on{color:var(--label2)}
+.wrow.on i{background:var(--gym);box-shadow:none;color:#000}
 </style>
 </head>
 <body>
@@ -1446,65 +1477,74 @@ function finishBreath(early){
 /* k: 'w' weight × reps, 'b' reps only, 't' timed hold, 'wt' weight + time. sides: holds done per side. */
 const HYPER='Every day. Hinge at your hips, slow up and down, stop at a straight line. Leave it on 0 kg for bodyweight.';
 const WORKOUTS={
-  back:{n:'Back',ex:[
-    {n:'Deadlift',k:'w',sets:3,reps:'5',rest:150,cue:'Bent knees, bar close, brace hard. Stop the set if anything runs down your leg.'},
-    {n:'Lat pulldown, wide grip',k:'w',sets:4,reps:'8–12',rest:90,cue:'Wide MAG grip. Chest up, pull to your upper chest, slow on the way up.'},
-    {n:'Chest-supported row',k:'w',sets:4,reps:'8–10',rest:90,cue:'Chest on the pad so your lower back stays out of it. Squeeze your shoulder blades.'},
-    {n:'Seated cable row',k:'w',sets:3,reps:'10–12',rest:90,cue:'Sit tall and don’t rock. Pull to your belly button.'},
-    {n:'Straight-arm pulldown',k:'w',sets:3,reps:'12–15',rest:60,cue:'Arms long, soft elbows. Sweep the bar down to your thighs.'},
+  back:{n:'Back',why:{A:'Same cable stack. A big pull, then one that isolates your lats.',B:'Chest pad first, so your lower back stays out of it.'},ex:[
+    {n:'Deadlift',k:'w',sets:3,reps:'5',rest:180,cue:'Bent knees, bar close, brace hard. Stop the set if anything runs down your leg.'},
+    {n:'Lat pulldown, wide grip',k:'w',sets:4,reps:'8–12',rest:90,ss:'A',cue:'Wide MAG grip. Chest up, pull to your upper chest, slow on the way up.'},
+    {n:'Straight-arm pulldown',k:'w',sets:4,reps:'12–15',rest:90,ss:'A',cue:'Arms long, soft elbows. Sweep the bar down to your thighs.'},
+    {n:'Chest-supported row',k:'w',sets:3,reps:'8–10',rest:90,ss:'B',cue:'Chest on the pad so your lower back stays out of it. Squeeze your shoulder blades.'},
+    {n:'Seated cable row',k:'w',sets:3,reps:'10–12',rest:90,ss:'B',cue:'Sit tall and don’t rock. Pull to your belly button.'},
     {n:'Hyperextensions',k:'w',sets:3,reps:'12–15',rest:60,cue:HYPER}
   ]},
-  chest:{n:'Chest',ex:[
+  chest:{n:'Chest',why:{A:'A press, then a squeeze. Both hit your upper chest.',B:'Dips, then push-ups until you can’t. The last big push.'},ex:[
     {n:'Bench press',k:'w',sets:4,reps:'6–8',rest:150,cue:'Shoulder blades back and down, feet planted. Touch your chest, press up.'},
-    {n:'Incline dumbbell press',k:'w',sets:3,reps:'8–10',rest:90,cue:'Bench on a low incline. Lower to your upper chest. Log the weight of one dumbbell.'},
-    {n:'Dips',k:'w',sets:3,reps:'8–12',rest:90,cue:'Lean forward a little for chest. 0 kg is bodyweight, add a belt when 12 is easy.'},
-    {n:'Cable fly, low to high',k:'w',sets:3,reps:'12–15',rest:60,cue:'Soft elbows. Sweep up to chin height and squeeze.'},
-    {n:'Push-ups',k:'b',sets:2,reps:'as many as you can',rest:60,cue:'Body in one line, chest to the floor.'},
+    {n:'Incline dumbbell press',k:'w',sets:3,reps:'8–10',rest:90,ss:'A',cue:'Bench on a low incline. Lower to your upper chest. Log the weight of one dumbbell.'},
+    {n:'Cable fly, low to high',k:'w',sets:3,reps:'12–15',rest:90,ss:'A',cue:'Soft elbows. Sweep up to chin height and squeeze.'},
+    {n:'Dips',k:'w',sets:3,reps:'8–12',rest:90,ss:'B',cue:'Lean forward a little for chest. 0 kg is bodyweight, add a belt when 12 is easy.'},
+    {n:'Push-ups',k:'b',sets:3,reps:'as many as you can',rest:90,ss:'B',cue:'Body in one line, chest to the floor.'},
     {n:'Hyperextensions',k:'w',sets:3,reps:'12–15',rest:60,cue:HYPER}
   ]},
-  shoulders:{n:'Shoulders',ex:[
+  shoulders:{n:'Shoulders',why:{A:'Side of your shoulders, then the back of them.',B:'Face pulls for your posture, then shrugs. Light and strict.'},ex:[
     {n:'Seated dumbbell press',k:'w',sets:4,reps:'8–10',rest:120,cue:'Back against the pad, ribs down. Press up without arching. Log one dumbbell.'},
-    {n:'Lateral raise',k:'w',sets:4,reps:'12–15',rest:60,cue:'Lead with your elbows and stop at shoulder height. Light and strict.'},
-    {n:'Reverse pec deck',k:'w',sets:3,reps:'12–15',rest:60,cue:'Arms long, squeeze your rear delts back.'},
-    {n:'Face pull',k:'w',sets:3,reps:'15',rest:60,cue:'Rope to your forehead, thumbs back. Good for your posture.'},
-    {n:'Dumbbell shrug',k:'w',sets:3,reps:'12',rest:60,cue:'Straight up and down, pause at the top. No rolling.'},
+    {n:'Lateral raise',k:'w',sets:4,reps:'12–15',rest:75,ss:'A',cue:'Lead with your elbows and stop at shoulder height. Light and strict.'},
+    {n:'Reverse pec deck',k:'w',sets:4,reps:'12–15',rest:75,ss:'A',cue:'Arms long, squeeze your rear delts back.'},
+    {n:'Face pull',k:'w',sets:3,reps:'15',rest:75,ss:'B',cue:'Rope to your forehead, thumbs back. Good for your posture.'},
+    {n:'Dumbbell shrug',k:'w',sets:3,reps:'12',rest:75,ss:'B',cue:'Straight up and down, pause at the top. No rolling.'},
     {n:'Hyperextensions',k:'w',sets:3,reps:'12–15',rest:60,cue:HYPER}
   ]},
-  core:{n:'Core, lower back and neck',ex:[
-    {n:'Hyperextensions',k:'w',sets:4,reps:'12–15',rest:60,cue:'Your main lift today. Slow and controlled. Hold a plate when 15 is easy.'},
-    {n:'Bird dog',k:'b',sets:3,reps:'10 each side',rest:45,cue:'Opposite arm and leg, pause for 2 seconds. Hips stay level.'},
-    {n:'Dead bug',k:'b',sets:3,reps:'10 each side',rest:45,cue:'Lower back pressed into the floor the whole time.'},
-    {n:'Side plank',k:'t',sets:3,secs:30,sides:2,rest:45,cue:'Elbow under your shoulder, hips high. Both sides.'},
-    {n:'Pallof press',k:'w',sets:3,reps:'12 each side',rest:45,cue:'Stand side-on to the cable. Press out and don’t let it twist you.'},
-    {n:'Suitcase carry',k:'wt',sets:3,secs:30,sides:2,rest:60,cue:'Heavy dumbbell in one hand. Walk tall without leaning. Both sides.'},
-    {n:'Neck isometrics',k:'t',sets:2,secs:10,sides:4,rest:30,cue:'Hand on your head, push gently and don’t let it move. Front, back, left, right. No chin to chest.'}
+  core:{n:'Core, lower back and neck',why:{A:'Both on the floor. Front of your core, then your back.',B:'Stop it twisting you, then stop it bending you sideways.',C:'A heavy carry, then gentle neck work.'},ex:[
+    {n:'Hyperextensions',k:'w',sets:4,reps:'12–15',rest:75,cue:'Your main lift today. Slow and controlled. Hold a plate when 15 is easy.'},
+    {n:'Dead bug',k:'b',sets:3,reps:'10 each side',rest:45,ss:'A',cue:'Lower back pressed into the floor the whole time.'},
+    {n:'Bird dog',k:'b',sets:3,reps:'10 each side',rest:45,ss:'A',cue:'Opposite arm and leg, pause for 2 seconds. Hips stay level.'},
+    {n:'Pallof press',k:'w',sets:3,reps:'12 each side',rest:45,ss:'B',cue:'Stand side-on to the cable. Press out and don’t let it twist you.'},
+    {n:'Side plank',k:'t',sets:3,secs:30,sides:2,rest:45,ss:'B',cue:'Elbow under your shoulder, hips high. Both sides.'},
+    {n:'Suitcase carry',k:'wt',sets:3,secs:30,sides:2,rest:60,ss:'C',cue:'Heavy dumbbell in one hand. Walk tall without leaning. Both sides.'},
+    {n:'Neck isometrics',k:'t',sets:3,secs:10,sides:4,rest:60,ss:'C',cue:'Hand on your head, push gently and don’t let it move. Front, back, left, right. No chin to chest.'}
   ]},
-  arms:{n:'Arms',ex:[
-    {n:'EZ-bar curl',k:'w',sets:4,reps:'8–12',rest:75,cue:'Elbows pinned to your sides. Slow on the way down.'},
-    {n:'Rope pushdown',k:'w',sets:4,reps:'10–15',rest:75,cue:'Elbows still. Split the rope at the bottom.'},
-    {n:'Incline dumbbell curl',k:'w',sets:3,reps:'10–12',rest:60,cue:'Lie back on an incline bench and let your arms hang. Full stretch.'},
-    {n:'Overhead cable extension',k:'w',sets:3,reps:'10–12',rest:60,cue:'Face away from the cable, elbows up, stretch behind your head.'},
-    {n:'Hammer curl',k:'w',sets:3,reps:'10–12',rest:60,cue:'Thumbs up. Works your forearms too.'},
-    {n:'Wrist curl',k:'w',sets:2,reps:'15',rest:45,cue:'Forearms on your thighs, palms up. Light weight, full range.'},
-    {n:'Reverse wrist curl',k:'w',sets:2,reps:'15',rest:45,cue:'Palms down this time. For stronger wrists.'},
+  arms:{n:'Arms',why:{A:'Triceps, then biceps. One rests while the other works.',B:'Triceps in a full stretch, then hammers for your forearms.',C:'Same dumbbell, same bench. For stronger wrists and grip.'},ex:[
+    {n:'EZ-bar curl',k:'w',sets:4,reps:'8–12',rest:90,cue:'Elbows pinned to your sides. Slow on the way down.'},
+    {n:'Rope pushdown',k:'w',sets:4,reps:'10–15',rest:75,ss:'A',cue:'Elbows still. Split the rope at the bottom.'},
+    {n:'Incline dumbbell curl',k:'w',sets:4,reps:'10–12',rest:75,ss:'A',cue:'Lie back on an incline bench and let your arms hang. Full stretch.'},
+    {n:'Overhead cable extension',k:'w',sets:3,reps:'10–12',rest:75,ss:'B',cue:'Face away from the cable, elbows up, stretch behind your head.'},
+    {n:'Hammer curl',k:'w',sets:3,reps:'10–12',rest:75,ss:'B',cue:'Thumbs up. Works your forearms too.'},
+    {n:'Wrist curl',k:'w',sets:2,reps:'15',rest:45,ss:'C',cue:'Forearms on your thighs, palms up. Light weight, full range.'},
+    {n:'Reverse wrist curl',k:'w',sets:2,reps:'15',rest:45,ss:'C',cue:'Palms down this time. For stronger wrists.'},
     {n:'Hyperextensions',k:'w',sets:3,reps:'12–15',rest:60,cue:HYPER}
   ]},
-  legs:{n:'Legs',ex:[
-    {n:'Back squat',k:'w',sets:4,reps:'6–8',rest:150,cue:'Brace, sit between your heels, knees out. If your left knee pops or your right hamstring goes cold, go lighter.'},
-    {n:'Leg press',k:'w',sets:3,reps:'10–12',rest:120,cue:'Lower until just before your lower back lifts off the pad.'},
-    {n:'Walking lunges',k:'w',sets:3,reps:'12 each leg',rest:90,cue:'A dumbbell in each hand. Log the weight of one.'},
-    {n:'Lying hamstring curl',k:'w',sets:3,reps:'10–12',rest:75,cue:'Hips down on the pad. Slow on the way down.'},
-    {n:'Leg extension',k:'w',sets:3,reps:'12–15',rest:60,cue:'Pause at the top and squeeze.'},
-    {n:'Standing calf raise',k:'w',sets:4,reps:'12–15',rest:60,cue:'Pause at the bottom and the top.'},
-    {n:'Hyperextensions',k:'w',sets:3,reps:'12–15',rest:60,cue:HYPER}
+  legs:{n:'Legs',why:{A:'Front of your legs, then the back.',B:'Lunges, then calves while you get your breath back.',C:'Quads, then your lower back. Every day.'},ex:[
+    {n:'Back squat',k:'w',sets:4,reps:'6–8',rest:180,cue:'Brace, sit between your heels, knees out. If your left knee pops or your right hamstring goes cold, go lighter.'},
+    {n:'Leg press',k:'w',sets:3,reps:'10–12',rest:90,ss:'A',cue:'Lower until just before your lower back lifts off the pad.'},
+    {n:'Lying hamstring curl',k:'w',sets:3,reps:'10–12',rest:90,ss:'A',cue:'Hips down on the pad. Slow on the way down.'},
+    {n:'Walking lunges',k:'w',sets:3,reps:'12 each leg',rest:90,ss:'B',cue:'A dumbbell in each hand. Log the weight of one.'},
+    {n:'Standing calf raise',k:'w',sets:3,reps:'12–15',rest:90,ss:'B',cue:'Pause at the bottom and the top.'},
+    {n:'Leg extension',k:'w',sets:3,reps:'12–15',rest:60,ss:'C',cue:'Pause at the top and squeeze.'},
+    {n:'Hyperextensions',k:'w',sets:3,reps:'12–15',rest:60,ss:'C',cue:HYPER}
   ]},
-  skill:{n:'Skill and mobility',then:'hips',ex:[
-    {n:'Wrist warm-up',k:'t',sets:1,secs:60,rest:15,cue:'Circles, then rock forward and back over your palms. Gentle.'},
-    {n:'Wall handstand hold',k:'t',sets:5,secs:20,rest:60,cue:'Kick up with your back to the wall. Push the floor away and squeeze your legs.'},
-    {n:'Tuck front lever hold',k:'t',sets:5,secs:10,rest:60,cue:'Hang from the bar, knees to your chest, lean back until you’re level. Skip it if hanging bothers your back.'},
-    {n:'Box pistol squat',k:'b',sets:3,reps:'5 each leg',rest:60,cue:'Sit back to a bench on one leg and stand up. Lower the bench as you get stronger.'},
+  skill:{n:'Skill and mobility',then:'hips',why:{A:'Upper body, then legs, so you’re fresh for both.'},ex:[
+    {n:'Wall handstand hold',k:'t',sets:5,secs:20,rest:60,cue:'Back to the wall. Push the floor away and squeeze your legs.'},
+    {n:'Tuck front lever hold',k:'t',sets:4,secs:10,rest:60,ss:'A',cue:'Hang from the bar, knees to your chest, lean back until you’re level. Skip it if hanging bothers your back.'},
+    {n:'Box pistol squat',k:'b',sets:4,reps:'5 each leg',rest:60,ss:'A',cue:'Sit back to a bench on one leg and stand up. Lower the bench as you get stronger.'},
     {n:'Hyperextension hold',k:'t',sets:3,secs:30,rest:45,cue:'Hold at the top in a straight line.'}
   ]}
+};
+/* the main lift of each day gets a full guide: warm-up, how to do it, what to watch, when to go up */
+const GUIDES={
+  'deadlift':{ramp:'dead',steps:[['Set up','Feet hip-width, bar over the middle of your feet.'],['Grip','Bend your knees and grab it just outside your legs. Shins touch the bar.'],['Brace','Big breath into your belly, brace hard and pull the slack out of the bar.'],['Pull','Push the floor away. Keep the bar against your legs all the way up.'],['Finish','Stand tall and squeeze your glutes. Don’t lean back.'],['Lower','Hips back first, then bend your knees once the bar passes them. Reset on the floor every rep.']],watch:['Knees stay bent at the start. Never a straight-leg pull.','Anything runs down your leg or your hamstring goes cold? Stop the set.','Lower back rounding off the floor means it’s too heavy.'],up:'All 3 sets of 5 with clean form? Add 2.5 kg next week. Miss reps two weeks running? Drop 10% and build back up.'},
+  'bench press':{ramp:'bar',steps:[['Set up','Eyes under the bar. Squeeze your shoulder blades back and down.'],['Grip','A bit wider than your shoulders, wrists straight over your elbows.'],['Feet','Flat on the floor and pushing. Bum stays on the bench.'],['Lower','Breathe in and lower to your lower chest, elbows tucked in a little.'],['Press','Drive your feet down and press up and back over your shoulders.']],watch:['Set the safety arms or get a spot when it’s heavy.','No bouncing it off your chest.','Elbows flared straight out are hard on your shoulders.'],up:'8 reps on all 4 sets? Add 2.5 kg and build back up from 6.'},
+  'seated dumbbell press':{ramp:'db',steps:[['Set up','Bench one notch back from upright. Head, back and bum on the pad.'],['Get them up','Dumbbells on your knees, then kick them up one at a time.'],['Start','Dumbbells by your ears, elbows a little in front of you.'],['Press','Ribs down. Press up until your arms are straight.'],['Lower','Slowly, back down to ear height.']],watch:['Lower back lifting off the pad means it’s too heavy.','Pinch in your shoulder? Bring your elbows further forward.'],up:'10 reps on all 4 sets? Go up to the next dumbbells and build back up from 8.'},
+  'hyperextensions':{warm:['Cat-cow, 30 sec','Bird dog, 5 each side','1 easy set of 10, no weight'],steps:[['Set up','Pad just below your hip bones so you can fold at the hips. Heels locked in.'],['Down','Arms crossed on your chest. Fold forward slowly with a flat back.'],['Up','Squeeze your glutes and come up until your body is straight.'],['Pause','Hold a second at the top, then lower slowly.']],watch:['Stop at a straight line. Never swing up or lean back past it.','Feel it down your leg? Make the movement smaller.'],up:'15 on every set with the pause? Hold a 5 kg plate on your chest, then 10 kg.'},
+  'ez-bar curl':{ramp:'ez',steps:[['Grip','Hands on the angled part of the bar, shoulder-width.'],['Stand','Tall, soft knees, elbows pinned to your sides.'],['Curl','Up until your forearms are upright. Squeeze for a second.'],['Lower','Take 2 to 3 seconds, all the way down.']],watch:['No swinging. If you have to swing it, it’s too heavy.','Elbows stay by your sides, not drifting forward.'],up:'12 reps on all 4 sets? Add 2.5 kg and build back up from 8.'},
+  'back squat':{ramp:'bar',steps:[['Bar','On your upper traps, not your neck. Hands just outside your shoulders.'],['Stance','Feet shoulder-width, toes turned out a little.'],['Brace','Big breath into your belly and brace before every rep.'],['Down','Sit between your heels, knees over your toes, chest up.'],['Up','Drive through your whole foot and stand tall.']],watch:['Set the safety bars just below your lowest point.','Left knee pops or hurts? Go lighter and not as deep.','Right hamstring goes cold? Stop the set and drop the weight.'],up:'8 reps on all 4 sets? Add 2.5 kg and build back up from 6.'},
+  'wall handstand hold':{warm:['Wrist circles, 30 sec each way','Rock over your palms, 30 sec','2 easy kick-ups to the wall'],steps:[['Hands','Shoulder-width, about a hand’s length from the wall. Fingers spread wide.'],['Kick up','Back to the wall. One leg kicks, the other follows.'],['Push','Push the floor away so your shoulders reach your ears.'],['Squeeze','Legs together, glutes tight, ribs in.'],['Come down','One leg at a time, the same way you went up.']],watch:['Don’t let your back sag into a banana.','Sore wrists? Stop and warm them up more.'],up:'30 seconds on every set? Try chest to the wall: face it and walk your feet up.',upT:'Next step'}
 };
 const lc=s=>String(s||'').trim().toLowerCase();
 function wkKey(lbl){
@@ -1514,10 +1554,69 @@ function wkKey(lbl){
   return null;
 }
 function progAll(){const p=S.get('dr:prog',{});return (p&&typeof p==='object')?p:{};}
-function progEx(key){const p=progAll();return (Array.isArray(p[key])&&p[key].length)?p[key]:WORKOUTS[key].ex;}
+function progEx(key){
+  const p=progAll(),def=WORKOUTS[key].ex;
+  if(!(Array.isArray(p[key])&&p[key].length))return def;
+  const by={};def.forEach(e=>{by[lc(e.n)]=e;});
+  return p[key].filter(e=>e&&lc(e.n)!=='wrist warm-up').map(e=>{const d=by[lc(e.n)];return d&&!e.ss&&d.ss?Object.assign({},e,{ss:d.ss}):e;});
+}
 function progCustom(key){const p=progAll();return Array.isArray(p[key])&&p[key].length>0;}
-function exSecs(e){const sides=e.sides||1;const work=(e.k==='t'||e.k==='wt')?(e.secs||30)*sides+5*(sides-1):45;return (e.sets||1)*(work+(e.rest==null?60:e.rest));}
-function wkMins(key){return Math.max(10,Math.round(progEx(key).reduce((a,e)=>a+exSecs(e),0)/300)*5);}
+/* supersets: everything after the main lift that shares a letter is done back to back */
+function groupOf(ex,i){const g=i>0&&ex[i]&&ex[i].ss;if(!g)return null;const m=[];ex.forEach((x,j)=>{if(j>0&&x.ss===g)m.push(j);});return m.length>1?m:null;}
+function blocks(ex){const out=[],seen=new Set();ex.forEach((e,i)=>{if(seen.has(i))return;if(i===0){out.push({t:'main',m:[0]});return;}const g=groupOf(ex,i);if(g){g.forEach(j=>seen.add(j));out.push({t:'ss',m:g});}else out.push({t:'solo',m:[i]});});return out;}
+function tags(ex){const t={},bl=blocks(ex);let n=0;bl.forEach(b=>{if(b.t==='ss'){b.L='ABCDEFGH'.charAt(n++);b.m.forEach((j,k)=>{t[j]=b.L+(k+1);});}});return {bl:bl,t:t};}
+function ssRest(ms){return Math.max.apply(null,ms.map(e=>e.rest==null?60:e.rest));}
+function workSecs(e){const sides=e.sides||1;return (e.k==='t'||e.k==='wt')?(e.secs||30)*sides+5*(sides-1):45;}
+function wkMins(key){
+  const ex=progEx(key);let t=0;
+  blocks(ex).forEach(b=>{
+    if(b.t==='ss'){const ms=b.m.map(j=>ex[j]),rounds=Math.max.apply(null,ms.map(e=>e.sets||1));t+=rounds*(ms.reduce((a,e)=>a+workSecs(e)+15,0)+ssRest(ms));}
+    else{const e=ex[b.m[0]];t+=(e.sets||1)*(workSecs(e)+(e.rest==null?60:e.rest))+(b.t==='main'?240:0);}
+  });
+  return Math.max(10,Math.round(t/300)*5);
+}
+function wkSummary(key){const ex=progEx(key),n=blocks(ex).filter(b=>b.t==='ss').length;return n?esc(ex[0].n)+', then '+plural(n,'superset'):plural(ex.length,'exercise');}
+function restTxt(s){s=Number(s)||0;if(s<=90)return s+' sec';if(s%60===0)return (s/60)+' min';if(s%60===30)return Math.floor(s/60)+'½ min';return s+' sec';}
+function guideFor(e){return GUIDES[lc(e.n)]||{ramp:e.k==='w'?'gen':'',steps:e.cue?[['How',e.cue]]:[],watch:[],up:e.k==='w'?'Top of the rep range on every set? Add 2.5 kg next time.':''};}
+const r25=x=>Math.round(x/2.5)*2.5;
+/* warm-up sets that build to today's working weight */
+function rampFor(e,W){
+  const g=guideFor(e);
+  if(g.warm)return g.warm.slice();
+  if(e.k!=='w'||!g.ramp)return [];
+  const light=g.ramp==='db'||g.ramp==='ez';
+  if(!(W>0))return light?['About half your working weight × 10','About 75% × 5']:[g.ramp==='dead'?'60 kg × 5':'Empty bar × 10','About half your working weight × 5','About 70% × 3','About 85% × 1'];
+  const out=[],gap=light?2.5:5;let prev=0;
+  if(g.ramp==='bar'&&W>=40){out.push('Empty bar × 10');prev=20;}
+  if(g.ramp==='dead'&&W>=90){out.push('60 kg × 5');prev=60;}
+  (light?[[.5,10],[.75,5]]:[[.5,5],[.7,3],[.85,1]]).forEach(s=>{const w=light?r25(W*s[0]):Math.round(W*s[0]/5)*5;if(w>=prev+gap&&w<=W-gap){out.push(wfmt(w)+' kg × '+s[1]);prev=w;}});
+  return out;
+}
+function mainPlan(e){const lst=lastFor(e.n,dayKey()),up=suggestUp(e,lst);let w=0;if(e.k==='w'||e.k==='wt'){if(up!=null)w=up;else if(lst&&lst.sets&&lst.sets.length)w=Math.max.apply(null,lst.sets.map(s=>Number(s.w)||0));}return {lst:lst,up:up,w:w};}
+function exRow(dow,ex,i,tag,dk,todays){
+  const e=ex[i],lst=lastFor(e.n,dk),done=todays.some(g=>lc(g.ex)===lc(e.n));
+  return '<button class="row" type="button" data-act="log-ex" data-dow="'+dow+'" data-i="'+i+'"><span class="idx'+(done?' on':'')+'" style="--c:var(--gym)">'+(done?IC.check:esc(tag))+'</span><span class="rt"><b>'+esc(e.n)+'</b><small>'+esc(targetLabel(e))+(lst?'. Last time '+esc(lastSummary(lst)):'')+'</small></span>'+IC.chev+'</button>';
+}
+function mainCard(dow,ex,dk,todays){
+  const e=ex[0],g=guideFor(e),pl=mainPlan(e),done=todays.some(x=>lc(x.ex)===lc(e.n)),ramp=rampFor(e,pl.w);
+  let big='',note;
+  if(e.k==='w'){if(pl.lst){big=pl.w>0?wfmt(pl.w)+' kg':'Bodyweight';note=pl.up!=null?'You got every rep last time, so it’s up 2.5 kg.':'Same as last time. Get every rep and it goes up next week.';}else note='First time. Pick a weight you could do 2 more reps with.';}
+  else note=pl.lst?'Last time: '+lastSummary(pl.lst)+'.':'First time. Hold what you can and build up.';
+  return '<div class="card mlc" style="--c:var(--gym)">'+
+    '<button class="row" type="button" data-act="log-ex" data-dow="'+dow+'" data-i="0">'+icon(done?'check':'dumbbell','var(--gym)')+'<span class="rt"><b>'+esc(e.n)+'</b><small>'+(done?'Logged today. ':'')+'Rest '+restTxt(e.rest==null?60:e.rest)+' between sets.</small></span>'+IC.chev+'</button>'+
+    '<div class="ml-today"><span class="ml-k">Today</span><div class="ml-v">'+(big?'<b>'+esc(big)+'</b>':'')+'<span>'+esc(targetLabel(e))+'</span></div><small>'+esc(note)+'</small></div>'+
+    (ramp.length?'<div class="ml-sec"><h3>Warm up first</h3><div class="wchips">'+ramp.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div></div>':'')+
+    (g.steps.length?'<div class="ml-sec"><h3>How to do it</h3><ol class="steps">'+g.steps.map(s=>'<li><span><b>'+esc(s[0])+'.</b> '+esc(s[1])+'</span></li>').join('')+'</ol></div>':'')+
+    (g.watch.length?'<div class="ml-sec"><h3>Watch out</h3><ul class="watch">'+g.watch.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')+
+    (g.up?'<div class="ml-sec"><h3>'+esc(g.upT||'When to go up')+'</h3><p>'+esc(g.up)+'</p></div>':'')+
+  '</div>';
+}
+function ssCard(dow,ex,b,why,dk,todays){
+  const ms=b.m.map(j=>ex[j]),rounds=Math.max.apply(null,ms.map(e=>e.sets||1)),w=why[ms[0].ss];
+  return '<div class="card ss" style="--c:var(--gym)"><div class="ss-h"><span class="ss-l">'+b.L+'</span><span class="rt"><b>Superset '+b.L+'</b><small>'+plural(rounds,'round')+', rest '+restTxt(ssRest(ms))+' after each</small></span></div>'+
+    '<div class="list nums">'+b.m.map((j,k)=>exRow(dow,ex,j,b.L+(k+1),dk,todays)).join('')+'</div>'+
+    (w?'<p class="ss-why">'+esc(w)+'</p>':'')+'</div>';
+}
 function targetLabel(e){
   if(e.k==='t'||e.k==='wt')return e.sets+' × '+e.secs+' sec'+(e.sides===2?' each side':e.sides===4?' each way':'');
   return e.sets+' × '+e.reps;
@@ -1572,7 +1671,7 @@ RENDER.push(function renderGym(){
   const ch=(w.length>1)?Number(last.kg)-Number(first.kg):null;
   const tsets=todays.reduce((a,g)=>a+(g.sets||[]).length,0);
   const hero=key?
-    '<div class="feat" data-zoom="wk-t" data-act="open-wk" data-dow="'+dow+'" data-zoomsel="wk-t" style="--c:var(--gym);cursor:pointer"><span class="ficon">'+IC.dumbbell+'</span><span class="lbl">'+DOWL[dow]+'’s workout</span><h2>'+esc(lbl)+'</h2><p>'+(todays.length?'Logged today: '+plural(todays.length,'exercise')+', '+plural(tsets,'set')+'.':progEx(key).length+' exercises, about '+wkMins(key)+' min.')+'</p>'+
+    '<div class="feat" data-zoom="wk-t" data-act="open-wk" data-dow="'+dow+'" data-zoomsel="wk-t" style="--c:var(--gym);cursor:pointer"><span class="ficon">'+IC.dumbbell+'</span><span class="lbl">'+DOWL[dow]+'’s workout</span><h2>'+esc(lbl)+'</h2><p>'+(todays.length?'Logged today: '+plural(todays.length,'exercise')+', '+plural(tsets,'set')+'.':wkSummary(key)+'. About '+wkMins(key)+' min.')+'</p>'+
       '<div class="acts"><button class="btn go" type="button" data-act="start-wk" data-dow="'+dow+'" style="--c:var(--gym)">'+IC.play+(todays.length?'Carry on':'Start workout')+'</button><button class="btn tinted" type="button" data-act="open-wk" data-dow="'+dow+'" data-zoomsel="wk-t">See it</button></div></div>'
     :'<div class="feat" style="--c:var(--gym)"><span class="lbl">'+DOWL[dow]+'</span><h2>Rest day</h2><p>Nothing in the gym today. A yoga flow keeps you moving.</p><div class="acts"><a class="btn tinted" href="#yoga">Open Yoga</a></div></div>';
   $('#v-gym').innerHTML=
@@ -1581,7 +1680,7 @@ RENDER.push(function renderGym(){
     muscleSec()+
     sec('This week','<div class="card week">'+[0,1,2,3,4,5,6].map(i=>{const d=addDays(mon,i),k=dkey(d),sp=s.split[d.getDay()]||'Rest';return '<button type="button" class="d'+(k===dk?' today':'')+(gd.has(k)?' done':'')+'" data-act="open-wk" data-dow="'+d.getDay()+'" data-zoom="wk-s'+d.getDay()+'" aria-label="'+DOWL[d.getDay()]+', '+esc(sp)+'"><small>'+DOW[d.getDay()].charAt(0)+'</small><b>'+d.getDate()+'</b><span>'+esc(word(sp))+'</span><i></i></button>';}).join('')+'</div>',
       '<button class="act" type="button" data-act="settings">Edit</button>')+
-    sec('Your split','<div class="card list days">'+[1,2,3,4,5,6,0].map(d=>{const l=s.split[d]||'Rest',k=wkKey(l);return '<button class="row" type="button" data-act="open-wk" data-dow="'+d+'" data-zoom="wk-l'+d+'"><span class="day" style="'+(d===dow?'color:var(--gym)':'')+'">'+DOW[d]+'</span><span class="rt"><b>'+esc(l)+'</b><small>'+(k?progEx(k).length+' exercises, about '+wkMins(k)+' min':'Rest')+'</small></span>'+IC.chev+'</button>';}).join('')+'</div>')+
+    sec('Your split','<div class="card list days">'+[1,2,3,4,5,6,0].map(d=>{const l=s.split[d]||'Rest',k=wkKey(l);return '<button class="row" type="button" data-act="open-wk" data-dow="'+d+'" data-zoom="wk-l'+d+'"><span class="day" style="'+(d===dow?'color:var(--gym)':'')+'">'+DOW[d]+'</span><span class="rt"><b>'+esc(l)+'</b><small>'+(k?wkSummary(k)+'. About '+wkMins(k)+' min':'Rest')+'</small></span>'+IC.chev+'</button>';}).join('')+'</div>')+
     bjjSec()+
     sec('Last 7 days','<div class="stats3"><div><b>'+st.days+'</b><span>'+(st.days===1?'workout':'workouts')+'</span></div><div><b>'+st.sets+'</b><span>'+(st.sets===1?'set':'sets')+'</span></div><div><b>'+st.vol.toLocaleString('en-GB')+'</b><span>kg lifted</span></div></div>')+
     sec('Weigh-in','<div class="card">'+
@@ -1601,13 +1700,16 @@ PAGES.push({re:/^gym\/w\/(\d)$/,title:m=>settings().split[m[1]]||'Workout',paren
   if(!key)return '<div class="phead zoom-target" style="--c:var(--gym)"><span class="lbl">'+DOWL[dow]+'</span><h1>Rest day</h1><p>Nothing planned. Change your split in Settings.</p></div>';
   const ex=progEx(key),dk=dayKey(),isToday=dow===rDate().getDay();
   const todays=isToday?gymLogs().filter(g=>g.d===dk):[];
-  const then=WORKOUTS[key].then?FLOW(WORKOUTS[key].then):null;
-  return '<div class="phead zoom-target" style="--c:var(--gym)"><span class="lbl">'+DOWL[dow]+'</span><h1>'+esc(lbl)+'</h1><p>'+ex.length+' exercises, about '+wkMins(key)+' min.'+(then?' Then a yoga flow.':'')+'</p>'+
+  const then=WORKOUTS[key].then?FLOW(WORKOUTS[key].then):null,why=WORKOUTS[key].why||{};
+  const bl=tags(ex).bl.slice(1);
+  let cut=bl.length;while(cut>0&&bl[cut-1].t==='solo')cut--;
+  const mid=bl.slice(0,cut),tail=bl.slice(cut);
+  const card=b=>b.t==='ss'?ssCard(dow,ex,b,why,dk,todays):'<div class="card list nums">'+exRow(dow,ex,b.m[0],'',dk,todays)+'</div>';
+  return '<div class="phead zoom-target" style="--c:var(--gym)"><span class="lbl">'+DOWL[dow]+'</span><h1>'+esc(lbl)+'</h1><p>'+wkSummary(key)+'. About '+wkMins(key)+' min.'+(then?' Then a yoga flow.':'')+'</p>'+
       '<button class="btn go" type="button" data-act="start-wk" data-dow="'+dow+'" style="--c:var(--gym)">'+IC.play+'Start workout</button></div>'+
-    sec('Exercises','<div class="card list nums">'+ex.map((e,i)=>{
-      const lst=lastFor(e.n,dk),done=todays.some(g=>lc(g.ex)===lc(e.n));
-      return '<button class="row" type="button" data-act="log-ex" data-dow="'+dow+'" data-i="'+i+'"><span class="idx'+(done?' on':'')+'" style="--c:var(--gym)">'+(done?IC.check:(i+1))+'</span><span class="rt"><b>'+esc(e.n)+'</b><small>'+targetLabel(e)+(lst?'. Last time '+esc(lastSummary(lst)):'')+'</small></span>'+IC.chev+'</button>';
-    }).join('')+'</div><p class="foot">Tap an exercise to log it by hand, or start the workout for the guided version with rest timers.</p>')+
+    sec('Main lift',mainCard(dow,ex,dk,todays))+
+    (mid.length?sec('Supersets','<div class="stack">'+mid.map(card).join('')+'</div><p class="foot">Do A1, then go straight into A2 with no rest. Rest after both, that’s one round. Get both bits of kit ready before you start.</p>'):'')+
+    (tail.length?sec('Finish with','<div class="stack">'+tail.map(card).join('')+'</div>'):'')+
     (then?sec('Then','<button class="fcard" type="button" data-act="open-routine" data-r="'+then.id+'" style="--c:'+then.c+';width:100%">'+icon('yoga',then.c)+'<b>'+then.name+'</b><small>'+routineMins(then)+' min. '+then.sub+'</small><span class="pill">'+IC.play+'Start</span></button>'):'')+
     '<div class="stack"><button class="btn tinted" type="button" data-act="add-ex" data-dow="'+dow+'">Add an exercise</button>'+
     (progCustom(key)?'<button class="btn plain" type="button" data-act="ex-reset" data-dow="'+dow+'">Go back to the original workout</button>':'')+'</div>';
@@ -1727,16 +1829,34 @@ ACTS['w-save']=()=>{
 
 /* the guided workout: one exercise at a time, steppers for the numbers, a rest timer between sets */
 let WS=null,wsId=null;
+function wsDone(j){return !!(WS.skip&&WS.skip[j])||WS.logs[j].length>=(WS.ex[j].sets||1);}
+function wsPick(j){const g=groupOf(WS.ex,j);if(!g)return j;let b=-1;g.forEach(x=>{if(!wsDone(x)&&(b<0||WS.logs[x].length<WS.logs[b].length))b=x;});return b<0?j:b;}
+/* what comes after a set on exercise i: the partner in a superset (no rest), the next round, or the next block */
+function wsNextFrom(i){
+  const ex=WS.ex,g=groupOf(ex,i),rest=j=>ex[j].rest==null?60:ex[j].rest;
+  const after=(last,r)=>{let j=last+1;while(j<ex.length&&wsDone(j))j++;if(j>=ex.length)return {done:true,rest:0};j=wsPick(j);return {i:j,set:WS.logs[j].length,rest:r};};
+  if(g){
+    const r=WS.logs[i].length,pos=g.indexOf(i),gr=ssRest(g.map(j=>ex[j]));
+    for(let k=pos+1;k<g.length;k++){const j=g[k];if(!wsDone(j)&&WS.logs[j].length<r)return {i:j,set:WS.logs[j].length,rest:0,flow:true};}
+    const b=wsPick(i);
+    if(!wsDone(b))return {i:b,set:WS.logs[b].length,rest:gr};
+    return after(Math.max.apply(null,g),gr);
+  }
+  if(!wsDone(i))return {i:i,set:WS.logs[i].length,rest:rest(i)};
+  return after(i,rest(i));
+}
 function startWorkout(dow,src){
   const s=settings(),lbl=s.split[dow]||'Rest',key=wkKey(lbl);if(!key)return;
   const ex=progEx(key).map(e=>Object.assign({},e));
-  WS={dow:dow,key:key,lbl:lbl,ex:ex,i:0,set:0,side:0,phase:'set',logs:ex.map(()=>[]),ids:ex.map(()=>null),started:Date.now(),endAt:0,left:0,tot:0,val:{w:0,r:10},next:null,best:{}};
+  WS={dow:dow,key:key,lbl:lbl,ex:ex,i:0,set:0,side:0,phase:'set',logs:ex.map(()=>[]),ids:ex.map(()=>null),skip:ex.map(()=>false),started:Date.now(),endAt:0,left:0,tot:0,val:{w:0,r:10},next:null,best:{},wu:null,flow:false};
   const dk=dayKey();
   ex.forEach((e,i)=>{const g=gymLogs().find(x=>x.d===dk&&lc(x.ex)===lc(e.n));if(g){WS.logs[i]=(g.sets||[]).slice();WS.ids[i]=g.id;}});
-  let i=0;while(i<ex.length&&WS.logs[i].length>=(ex[i].sets||1))i++;
+  let i=0;while(i<ex.length&&wsDone(i))i++;
   if(i>=ex.length){i=0;WS.logs=ex.map(()=>[]);WS.ids=ex.map(()=>null);}
+  i=wsPick(i);
   WS.i=i;WS.set=WS.logs[i].length;
   wsPrefill();
+  if(i===0&&!WS.logs[0].length){const r=rampFor(ex[0],mainPlan(ex[0]).w);if(r.length){WS.wu={items:r,done:[]};WS.phase='warm';}}
   closeSheet();
   showCover(
     '<div class="cv" style="--c:var(--gym)">'+
@@ -1764,17 +1884,33 @@ function wsPrefill(){
 }
 function wsDial(){return '<div class="dial"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="90"/><circle class="arc" id="ws-arc" cx="100" cy="100" r="90" stroke-dasharray="'+DIAL_C.toFixed(2)+'" stroke-dashoffset="0"/></svg><div class="dial-in"><div class="clock" id="ws-clock"></div><div class="unit" id="ws-unit"></div></div></div>';}
 function stepper(f,lbl,val,step,mode){return '<div class="stp"><span class="stp-l">'+lbl+'</span><div class="stp-row"><button class="stp-b" type="button" data-act="ws-step" data-f="'+f+'" data-d="-'+step+'" aria-label="Less">−</button><input class="stp-v" id="ws-'+f+'" inputmode="'+mode+'" value="'+esc(f==='w'?wfmt(val):val)+'" aria-label="'+lbl+'" autocomplete="off"><button class="stp-b" type="button" data-act="ws-step" data-f="'+f+'" data-d="'+step+'" aria-label="More">+</button></div></div>';}
+function wsTag(j){return tags(WS.ex).t[j]||'';}
+function wsRounds(j){const g=groupOf(WS.ex,j);return g?Math.max.apply(null,g.map(x=>WS.ex[x].sets||1)):(WS.ex[j].sets||1);}
 function wsNextText(){
   const n=WS.next;if(!n)return '';
   if(n.done)return 'Last set done';
-  if(n.i!==WS.i)return 'Next: '+WS.ex[n.i].n;
-  return 'Next: set '+(n.set+1)+' of '+(WS.ex[n.i].sets||1);
+  const e=WS.ex[n.i],t=wsTag(n.i);
+  if(t)return 'Next: '+t+' '+e.n+'. Round '+(n.set+1)+' of '+wsRounds(n.i);
+  if(n.i!==WS.i)return 'Next: '+e.n;
+  return 'Next: set '+(n.set+1)+' of '+(e.sets||1);
+}
+function wsCount(){
+  const e=WS.ex[WS.i],n=WS.logs[WS.i].length,t=wsTag(WS.i),rest=WS.phase==='rest',S=e.sets||1;
+  if(WS.i===0){if(WS.phase==='warm')return 'Main lift, warm-up';return rest?'Main lift, '+Math.min(n,S)+' of '+S+' sets done':'Main lift, set '+Math.min(n+1,S)+' of '+S;}
+  if(t){const R=wsRounds(WS.i);return rest?'Superset '+t.charAt(0)+', round '+Math.min(n,R)+' of '+R+' done':'Superset '+t+', round '+Math.min(n+1,R)+' of '+R;}
+  return 'Exercise '+(WS.i+1)+' of '+WS.ex.length;
+}
+function wsThenText(){
+  const g=groupOf(WS.ex,WS.i);if(!g)return '';
+  const r=WS.logs[WS.i].length+1,pos=g.indexOf(WS.i);
+  for(let k=pos+1;k<g.length;k++){const j=g[k];if(!wsDone(j)&&WS.logs[j].length<r)return 'Then straight into '+wsTag(j)+': '+WS.ex[j].n;}
+  return 'Then rest '+restTxt(ssRest(g.map(j=>WS.ex[j])));
 }
 function renderWS(){
   if(!WS)return;
   const e=WS.ex[WS.i];
   $('#ws-title').textContent=DOWL[WS.dow]+'’s workout';
-  $('#ws-bar').innerHTML=WS.ex.map((x,j)=>'<i class="'+((WS.phase==='done'||WS.logs[j].length>=(x.sets||1))?'on':(j===WS.i?'cur':''))+'"></i>').join('');
+  $('#ws-bar').innerHTML=WS.ex.map((x,j)=>'<i class="'+((WS.phase==='done'||wsDone(j))?'on':(j===WS.i?'cur':''))+'"></i>').join('');
   soundBtn();
   const stg=$('#ws-stage');
   if(WS.phase==='done'){
@@ -1791,8 +1927,17 @@ function renderWS(){
       '<button class="btn '+(then?'tinted':'fill')+'" type="button" data-act="ws-close">Close</button>';
     return;
   }
-  $('#ws-count').textContent='Exercise '+(WS.i+1)+' of '+WS.ex.length;
+  $('#ws-count').textContent=wsCount();
   $('#ws-name').textContent=e.n;
+  if(WS.phase==='warm'){
+    const pl=mainPlan(e);
+    $('#ws-target').textContent='Today: '+targetLabel(e)+(e.k==='w'&&pl.w>0?' at '+wfmt(pl.w)+' kg':'');
+    $('#ws-cue').textContent='Build up to it. Tick each one off as you go.';
+    $('#ws-last').textContent=pl.lst?'Last time: '+lastSummary(pl.lst)+'.':'First time logging this one.';
+    $('#ws-sets').innerHTML='';
+    stg.innerHTML='<span class="seg">Warm-up</span><div class="wlist">'+WS.wu.items.map((x,j)=>{const on=WS.wu.done.indexOf(j)>-1;return '<button type="button" class="wrow'+(on?' on':'')+'" data-act="ws-wu" data-j="'+j+'" aria-pressed="'+on+'"><i>'+(on?IC.check:'')+'</i><span>'+esc(x)+'</span></button>';}).join('')+'</div><button class="btn go" type="button" data-act="ws-wu-done">'+IC.play+'Start working sets</button>';
+    return;
+  }
   $('#ws-target').textContent=targetLabel(e);
   $('#ws-cue').textContent=e.cue||'';
   const lst=lastFor(e.n,dayKey());
@@ -1800,7 +1945,8 @@ function renderWS(){
   $('#ws-last').textContent=lst?'Last time: '+lastSummary(lst)+(up!=null?'. You hit the top of the range, so try '+wfmt(up)+' kg.':''):'First time logging this one.';
   const n=Math.max(e.sets||1,WS.logs[WS.i].length);
   $('#ws-sets').innerHTML=Array.from({length:n},(_,j)=>{const s=WS.logs[WS.i][j];return '<span class="'+(s?'on':(j===WS.set&&WS.phase!=='rest'?'cur':''))+'">'+(s?esc(setText(s,e.k)):'Set '+(j+1))+'</span>';}).join('');
-  const nav='<div class="prow"><button class="btn tinted" type="button" data-act="ws-prev"'+(WS.i===0?' disabled':'')+'>Previous</button><button class="btn tinted" type="button" data-act="ws-skip">'+(WS.i<WS.ex.length-1?'Skip exercise':'Finish')+'</button></div>';
+  const more=WS.ex.some((x,j)=>j!==WS.i&&!wsDone(j));
+  const nav='<div class="prow"><button class="btn tinted" type="button" data-act="ws-prev"'+(WS.i===0?' disabled':'')+'>Previous</button><button class="btn tinted" type="button" data-act="ws-skip">'+(more?'Skip exercise':'Finish')+'</button></div>';
   if(WS.phase==='rest'){
     stg.innerHTML='<span class="seg">Rest</span>'+wsDial()+'<div class="prow"><button class="btn tinted" type="button" data-act="ws-rest-add">+15 sec</button><button class="btn fill" type="button" data-act="ws-rest-skip">Skip rest</button></div><p class="upnext">'+esc(wsNextText())+'</p>';
     wsClock();return;
@@ -1812,11 +1958,11 @@ function renderWS(){
     wsClock();return;
   }
   /* entering a set */
-  const k=e.k;
+  const k=e.k,tt=wsThenText(),tn=tt?'<p class="upnext">'+esc(tt)+'</p>':'',fl=WS.flow?'<span class="seg">Straight in, no rest</span>':'';
   let body='';
-  if(k==='w')body='<div class="steppers">'+stepper('w','kg',WS.val.w,2.5,'decimal')+stepper('r','reps',WS.val.r,1,'numeric')+'</div><button class="btn go" type="button" data-act="ws-log">Log set '+(WS.set+1)+'</button>';
-  else if(k==='b')body='<div class="steppers one">'+stepper('r','reps',WS.val.r,1,'numeric')+'</div><button class="btn go" type="button" data-act="ws-log">Log set '+(WS.set+1)+'</button>';
-  else body=(k==='wt'?'<div class="steppers one">'+stepper('w','kg',WS.val.w,2.5,'decimal')+'</div>':'')+wsDial()+'<button class="btn go" type="button" data-act="ws-hold">'+IC.play+'Start hold</button>';
+  if(k==='w')body=fl+'<div class="steppers">'+stepper('w','kg',WS.val.w,2.5,'decimal')+stepper('r','reps',WS.val.r,1,'numeric')+'</div><button class="btn go" type="button" data-act="ws-log">Log set '+(WS.set+1)+'</button>'+tn;
+  else if(k==='b')body=fl+'<div class="steppers one">'+stepper('r','reps',WS.val.r,1,'numeric')+'</div><button class="btn go" type="button" data-act="ws-log">Log set '+(WS.set+1)+'</button>'+tn;
+  else body=fl+(k==='wt'?'<div class="steppers one">'+stepper('w','kg',WS.val.w,2.5,'decimal')+'</div>':'')+wsDial()+'<button class="btn go" type="button" data-act="ws-hold">'+IC.play+'Start hold</button>'+tn;
   stg.innerHTML=body+nav;
   if(k==='t'||k==='wt'){WS.left=e.secs||30;WS.tot=WS.left;wsClock();const u=$('#ws-unit');if(u)u.textContent=(e.sides||1)>1?'seconds each':'seconds';}
 }
@@ -1844,23 +1990,15 @@ function wsSave(i){
 function wsRead(){const w=$('#ws-w'),r=$('#ws-r');if(w){const v=num(w.value);WS.val.w=Number.isFinite(v)?Math.max(0,v):0;}if(r){const v=num(r.value);WS.val.r=Number.isFinite(v)?Math.max(0,Math.round(v)):0;}}
 function afterSet(){
   haptic();beep(880,.12,.2);
-  const e=WS.ex[WS.i];
-  let next;
-  if(WS.logs[WS.i].length<(e.sets||1))next={i:WS.i,set:WS.logs[WS.i].length};
-  else{
-    let j=WS.i+1;while(j<WS.ex.length&&WS.logs[j].length>=(WS.ex[j].sets||1))j++;
-    next=j<WS.ex.length?{i:j,set:WS.logs[j].length}:{done:true};
-  }
-  WS.next=next;
-  const rest=next.done?0:(e.rest==null?60:e.rest);
-  if(rest>0){WS.phase='rest';WS.tot=rest;WS.left=rest;WS.endAt=Date.now()+rest*1000;renderWS();}
-  else restDone();
+  const n=wsNextFrom(WS.i);WS.next=n;
+  if(!n.done&&n.rest>0){WS.phase='rest';WS.tot=n.rest;WS.left=n.rest;WS.endAt=Date.now()+n.rest*1000;renderWS();}
+  else restDone(true);
 }
-function restDone(){
+function restDone(quiet){
   const n=WS.next||{done:true};WS.next=null;
-  beep(988,.18,.24);
+  if(!quiet)beep(988,.18,.24);
   if(n.done){WS.phase='done';haptic();renderWS();return;}
-  WS.i=n.i;WS.set=n.set;WS.phase='set';WS.side=0;wsPrefill();renderWS();
+  WS.i=n.i;WS.set=n.set;WS.phase='set';WS.side=0;WS.flow=!!n.flow;wsPrefill();renderWS();
 }
 function holdDone(early){
   const e=WS.ex[WS.i],sides=e.sides||1;
@@ -1897,11 +2035,15 @@ ACTS['ws-rest-add']=()=>{if(!WS||WS.phase!=='rest')return;WS.endAt+=15000;WS.tot
 ACTS['ws-rest-skip']=()=>{if(WS&&WS.phase==='rest')restDone();};
 ACTS['ws-skip']=()=>{
   if(!WS)return;
-  let j=WS.i+1;while(j<WS.ex.length&&WS.logs[j].length>=(WS.ex[j].sets||1))j++;
-  if(j>=WS.ex.length){WS.phase='done';haptic();renderWS();return;}
-  WS.i=j;WS.set=WS.logs[j].length;WS.phase='set';WS.side=0;wsPrefill();renderWS();
+  if(WS.phase==='warm'){ACTS['ws-wu-done']();return;}
+  WS.skip[WS.i]=true;
+  const n=wsNextFrom(WS.i);
+  if(n.done){WS.phase='done';haptic();renderWS();return;}
+  WS.i=n.i;WS.set=n.set;WS.phase='set';WS.side=0;WS.flow=false;wsPrefill();renderWS();
 };
-ACTS['ws-prev']=()=>{if(!WS||WS.i===0)return;WS.i--;WS.set=Math.min(WS.logs[WS.i].length,Math.max(0,(WS.ex[WS.i].sets||1)-1));WS.phase='set';WS.side=0;wsPrefill();renderWS();};
+ACTS['ws-prev']=()=>{if(!WS||WS.i===0)return;WS.i--;WS.skip[WS.i]=false;WS.set=Math.min(WS.logs[WS.i].length,Math.max(0,(WS.ex[WS.i].sets||1)-1));WS.phase='set';WS.side=0;WS.flow=false;wsPrefill();renderWS();};
+ACTS['ws-wu']=el=>{if(!WS||!WS.wu)return;const j=Number(el.dataset.j),d=WS.wu.done,k=d.indexOf(j);if(k>-1)d.splice(k,1);else{d.push(j);haptic();}renderWS();};
+ACTS['ws-wu-done']=()=>{if(!WS)return;unlock();WS.wu=null;WS.phase='set';WS.flow=false;wsPrefill();beep(988,.18,.24);renderWS();};
 ACTS['ws-close']=()=>{
   if(!WS){closeCover();return;}
   const sets=WS.logs.reduce((a,l)=>a+l.length,0),done=WS.phase==='done';
@@ -2430,7 +2572,7 @@ RENDER.push(function renderToday(){
     '<p class="foot">Lights out by <span data-live="lights">'+t.lights+'</span> for '+sleepLong(t.sleep)+'. Wake at <span data-live="wake">'+t.wake+'</span>.</p>',meta(ndone+' of '+N_STEPS.length));
   const ms=morningStreak();
   const morning=sec('Morning',stepsList('m',M_STEPS,mc,t)+'<p class="foot">'+(ms>0?ms+'-day streak of full mornings. Keep it going.':'Tick all '+M_STEPS.length+' for a full morning.')+'</p>',meta(mdone+' of '+M_STEPS.length));
-  const work=key?sec('Workout','<div class="card row" data-act="go-wk" data-dow="'+dow+'" style="cursor:pointer"><span class="ic" style="--c:var(--gym)">'+IC.dumbbell+'</span><span class="rt"><b>'+esc(lbl)+'</b><small>'+(todays.length?'Logged today: '+plural(todays.length,'exercise'):progEx(key).length+' exercises, about '+wkMins(key)+' min')+'</small></span><button class="pill" type="button" data-act="start-wk" data-dow="'+dow+'" style="--c:var(--gym)">'+IC.play+(todays.length?'Carry on':'Start')+'</button></div>'):'';
+  const work=key?sec('Workout','<div class="card row" data-act="go-wk" data-dow="'+dow+'" style="cursor:pointer"><span class="ic" style="--c:var(--gym)">'+IC.dumbbell+'</span><span class="rt"><b>'+esc(lbl)+'</b><small>'+(todays.length?'Logged today: '+plural(todays.length,'exercise'):wkSummary(key))+'</small></span><button class="pill" type="button" data-act="start-wk" data-dow="'+dow+'" style="--c:var(--gym)">'+IC.play+(todays.length?'Carry on':'Start')+'</button></div>'):'';
   const mood=sec('How was today?',moodBlock(md));
   const day=sec('Your day','<div class="ringrow">'+ringsSVG(ringsData())+'<div class="legend">'+[['Routine','var(--r1)',0],['Body','var(--r2)',1],['Mind','var(--r3)',2]].map(x=>{const v=ringsData()[x[2]];return '<div><small style="color:'+x[1]+'">'+x[0]+'</small><b>'+v[0]+'<span>/'+v[1]+'</span></b></div>';}).join('')+'</div></div>'+
     '<div class="daily">'+DAILY.map(x=>{const on=dlDone(x,dk);return '<button type="button" class="dl'+(on?' on':'')+(POP==='d:'+x.id?' pop':'')+'" data-act="dl" data-id="'+x.id+'" style="--c:'+x.c+'" aria-pressed="'+on+'"><span class="ck'+(on?' on':'')+'">'+IC.check+'</span><b>'+x.l+'</b></button>';}).join('')+'</div>');
