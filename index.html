@@ -703,6 +703,36 @@ button.row:active,a.row:active{transition:none}
 .view,.app{-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:auto}
 img,svg{-webkit-user-drag:none}
+
+/* Gen 6: the to-do list on Today */
+.todos .row.todo{gap:12px;min-height:52px;padding-top:10px;padding-bottom:10px}
+.todos .row + .row::before{left:56px}
+.todos #todo-list:not(:empty) + .row::before{content:"";position:absolute;top:0;left:56px;right:0;height:.5px;background:var(--sep)}
+.todo .ck{--k:var(--today);border:0;padding:0;background:none;cursor:pointer;flex:0 0 28px}
+.todo.done .ck{background:var(--k)}
+.td-t{flex:1;min-width:0;border:0;background:none;color:inherit;text-align:left;padding:0;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.td-t b{font-weight:400;overflow-wrap:anywhere}
+.todo.next .td-t b{font-weight:600}
+.td-t small{font-size:13px;color:var(--label2)}
+.td-t .nx{color:var(--today);font-weight:600}
+.todo.done .td-t b{color:var(--label2);text-decoration:line-through;text-decoration-color:var(--label3)}
+.td-add{gap:12px;min-height:52px}
+.todos .row.td-h{min-height:34px;padding-top:12px;padding-bottom:2px}
+.td-h span{font-size:13px;font-weight:600;color:var(--label2)}
+.todos .row.td-h::before{left:16px}
+.td-add .ck.add{box-shadow:none;background:var(--fill);color:var(--label2)}
+.td-add .ck.add svg{width:15px;height:15px}
+.td-add .in{background:none;padding:6px 0;border-radius:0;font-size:17px}
+.td-add .in::placeholder{color:var(--label3)}
+:root[data-vt="list"]::view-transition-old(root),:root[data-vt="list"]::view-transition-new(root){animation:none}
+:root[data-vt="list"]::view-transition-group(*){animation-duration:.42s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+
+/* Gen 6: lift progress */
+.prog .row{gap:12px}
+.spark{flex:0 0 64px;width:64px;height:26px;display:block}
+.spark polyline{fill:none;stroke:var(--gym);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.spark circle{fill:var(--gym)}
+.chart{padding-top:12px}
 </style>
 </head>
 <body>
@@ -1941,6 +1971,7 @@ RENDER.push(function renderGym(){
     lt('Gym',st.days?plural(st.days,'workout')+' in the last 7 days':'Your seven-day split, ready to go.')+
     hero+
     muscleSec()+
+    progressSec()+
     sec('This week','<div class="card week">'+[0,1,2,3,4,5,6].map(i=>{const d=addDays(mon,i),k=dkey(d),sp=k===dk?lbl:(s.split[d.getDay()]||'Rest');return '<button type="button" class="d'+(k===dk?' today':'')+(gd.has(k)?' done':'')+'" data-act="open-wk" data-dow="'+d.getDay()+'" data-zoom="wk-s'+d.getDay()+'" aria-label="'+DOWL[d.getDay()]+', '+esc(sp)+'"><small>'+DOW[d.getDay()].charAt(0)+'</small><b>'+d.getDate()+'</b><span>'+esc(word(sp))+'</span><i></i></button>';}).join('')+'</div>',
       '<button class="act" type="button" data-act="settings">Edit</button>')+
     sec('Your split','<div class="card list days">'+[1,2,3,4,5,6,0].map(d=>{const l=s.split[d]||'Rest',k=wkKey(l);return '<button class="row" type="button" data-act="open-wk" data-dow="'+d+'" data-zoom="wk-l'+d+'"><span class="day" style="'+(d===dow?'color:var(--gym)':'')+'">'+DOW[d]+'</span><span class="rt"><b>'+esc(l)+'</b><small>'+(k?wkSummary(k)+'. About '+wkMins(k)+' min':'Rest')+'</small></span>'+IC.chev+'</button>';}).join('')+'</div>')+
@@ -2026,6 +2057,7 @@ ACTS['log-ex']=el=>{
     '<div class="sets" id="ls-sets">'+lsRows()+'</div>'+
     '<button class="btn tinted" type="button" data-act="ls-add">'+(isDrop(e)?'Add another drop':'Add set')+'</button>'+
     '<button class="btn tinted" type="button" data-act="ex-swap">'+IC.swap+'Swap exercise</button>'+
+    (lst?'<a class="btn plain" href="#gym/x/'+exKey(e.n)+'">See your progress</a>':'')+
     (e.from?'<button class="btn plain" type="button" data-act="ls-unswap">Go back to '+esc(e.from)+'</button>':'<button class="btn danger" type="button" data-act="ex-remove">Remove from this workout</button>')},el);
 };
 /* swap from the workout page */
@@ -2410,6 +2442,64 @@ ACTS['ws-then']=()=>{
   if(wsId){clearInterval(wsId);wsId=null;}
   WS=null;if(f)openPlayer(f);
 };
+
+/* ---------- progress: every exercise you've logged, your top set over time ---------- */
+const e1rm=(w,r)=>w>0&&r>0?w*(1+Math.min(r,12)/30):0;
+function exHistory(name){
+  const n=lc(name),by={};
+  gymLogs().forEach(g=>{if(g.d&&lc(g.ex)===n)(by[g.d]=by[g.d]||[]).push(g);});
+  return Object.keys(by).sort().map(d=>{
+    const gs=by[d],k=gs[0].k||'w',all=[].concat.apply([],gs.map(g=>g.sets||[])),hv=all.filter(s=>!s.dr),use=hv.length?hv:all;
+    const mx=f=>use.length?Math.max.apply(null,use.map(f)):0;
+    const v=k==='t'?mx(s=>Number(s.s)||0):(k==='b'?mx(s=>Number(s.r)||0):mx(s=>Number(s.w)||0));
+    return {d:d,k:k,v:v,e1:k==='w'?mx(s=>e1rm(Number(s.w)||0,Number(s.r)||0)):0,g:{k:k,sets:all}};
+  });
+}
+const exUnit=k=>k==='t'?'sec':(k==='b'?'reps':'kg');
+const exKey=name=>encodeURIComponent(lc(name));
+function exTitle(enc){let k;try{k=decodeURIComponent(enc);}catch(e){k=enc;}const g=gymLogs().filter(x=>lc(x.ex)===lc(k)).sort((a,b)=>a.d<b.d?1:-1)[0];return g?g.ex:k;}
+const shortD=d=>{const x=parseD(d);return x.getDate()+' '+label(x,{month:'short'});};
+function sparkSVG(vals){
+  if(vals.length<2)return '';
+  const w=64,h=26,mx=Math.max.apply(null,vals),mn=Math.min.apply(null,vals),rg=(mx-mn)||1;
+  const X=i=>(3+i*(w-6)/(vals.length-1)).toFixed(1),Y=v=>(h-4-(v-mn)/rg*(h-8)).toFixed(1);
+  return '<svg class="spark" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><polyline points="'+vals.map((v,i)=>X(i)+','+Y(v)).join(' ')+'"/><circle cx="'+X(vals.length-1)+'" cy="'+Y(vals[vals.length-1])+'" r="2.6"/></svg>';
+}
+let lcId=0;
+function lineChart(pts,unit){
+  if(pts.length<2)return '';
+  const W=320,H=164,PL=40,PR=12,PT=16,PB=26,id='lc'+(++lcId);
+  const vs=pts.map(p=>p.v),mx=Math.max.apply(null,vs),mn=Math.min.apply(null,vs);
+  let hi=mx,lo=mn;if(hi-lo<1){hi+=1;lo=Math.max(0,lo-1);}
+  const X=i=>PL+i*(W-PL-PR)/(pts.length-1),Y=v=>PT+(hi-v)*(H-PT-PB)/(hi-lo);
+  const P=pts.map((p,i)=>[X(i).toFixed(1),Y(p.v).toFixed(1)]);
+  const area='M'+P[0][0]+','+(H-PB)+' L'+P.map(p=>p.join(',')).join(' L')+' L'+P[P.length-1][0]+','+(H-PB)+' Z';
+  let ax='<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+Y(mx).toFixed(1)+'" y2="'+Y(mx).toFixed(1)+'" class="grid"/><text x="0" y="'+(Y(mx)+4).toFixed(1)+'" class="axis">'+wfmt(mx)+'</text>';
+  if(mx!==mn)ax+='<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+Y(mn).toFixed(1)+'" y2="'+Y(mn).toFixed(1)+'" class="grid"/><text x="0" y="'+(Y(mn)+4).toFixed(1)+'" class="axis">'+wfmt(mn)+'</text>';
+  ax+='<text x="'+PL+'" y="'+(H-6)+'" class="axis">'+esc(shortD(pts[0].d))+'</text><text x="'+(W-PR)+'" y="'+(H-6)+'" class="axis" text-anchor="end">'+esc(shortD(pts[pts.length-1].d))+'</text>';
+  return '<div class="chart"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Top set over '+pts.length+' sessions, in '+unit+'"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gym);stop-opacity:.32"/><stop offset="1" style="stop-color:var(--gym);stop-opacity:0"/></linearGradient></defs>'+ax+'<path d="'+area+'" style="fill:url(#'+id+')"/><polyline points="'+P.map(p=>p.join(',')).join(' ')+'" class="line"/>'+P.map((p,i)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(i===P.length-1?5:2.5)+'" class="dot'+(i===P.length-1?' last':'')+'"/>').join('')+'</svg></div>';
+}
+function progressSec(){
+  const last={},from=dkey(addDays(rDate(),-56));
+  gymLogs().forEach(g=>{if(!g.ex||!g.d)return;const n=lc(g.ex);if(!last[n]||g.d>last[n].d)last[n]={n:g.ex,d:g.d};});
+  const rows=Object.keys(last).filter(n=>last[n].d>=from).map(n=>({n:last[n].n,d:last[n].d,h:exHistory(n).filter(x=>x.d>=from)})).filter(x=>x.h.length>=2&&x.h[0].k!=='wt').sort((a,b)=>a.d<b.d?1:(a.d>b.d?-1:0)).slice(0,6);
+  if(!rows.length)return gymLogs().length?sec('Progress','<p class="foot">Log an exercise twice and how it’s going shows up here.</p>'):'';
+  return sec('Progress','<div class="card list prog">'+rows.map(x=>{
+    const f=x.h[0],l=x.h[x.h.length-1],u=exUnit(l.k),d=Math.round((l.v-f.v)*100)/100;
+    return '<a class="row" href="#gym/x/'+exKey(x.n)+'"><span class="rt"><b>'+esc(x.n)+'</b><small>'+wfmt(l.v)+' '+u+(d?'. '+(d>0?'+':'−')+wfmt(Math.abs(d))+' since '+esc(shortD(f.d)):'. Same as '+esc(shortD(f.d)))+'</small></span>'+sparkSVG(x.h.map(y=>y.v))+IC.chev+'</a>';
+  }).join('')+'</div>','<span class="meta">8 weeks</span>');
+}
+PAGES.push({re:/^gym\/x\/(.+)$/,title:m=>exTitle(m[1]),parent:'gym',render:m=>{
+  let key;try{key=decodeURIComponent(m[1]);}catch(e){key=m[1];}
+  const h=exHistory(key),name=exTitle(m[1]);
+  if(!h.length)return '<div class="phead" style="--c:var(--gym)"><span class="lbl">Progress</span><h1>'+esc(name)+'</h1><p>Nothing logged yet.</p></div>';
+  const k=h[h.length-1].k,u=exUnit(k),best=h.reduce((b,x)=>x.v>b.v?x:b,h[0]),lst=h[h.length-1];
+  const e1=k==='w'?Math.max.apply(null,h.map(x=>x.e1)):0;
+  return '<div class="phead" style="--c:var(--gym)"><span class="lbl">Progress</span><h1>'+esc(name)+'</h1><p>'+(k==='w'&&e1>0?'Your estimated one-rep max is about '+wfmt(Math.round(e1*2)/2)+' kg, from your best set.':plural(h.length,'session')+' logged.')+'</p></div>'+
+    '<div class="stats3"><div><b>'+wfmt(best.v)+'</b><span>best, '+u+'</span></div><div><b>'+wfmt(lst.v)+'</b><span>last time</span></div><div><b>'+h.length+'</b><span>'+(h.length===1?'session':'sessions')+'</span></div></div>'+
+    (h.length>1?sec('Top set','<div class="card">'+lineChart(h.slice(-16).map(x=>({d:x.d,v:x.v})),u)+'</div><p class="foot">Your heaviest set each session'+(k==='t'?', in seconds':(k==='b'?', in reps':''))+'.</p>'):'')+
+    sec('Every session','<div class="card list">'+h.slice().reverse().slice(0,24).map(x=>'<div class="row"><span class="rt"><b>'+esc(label(parseD(x.d)))+'</b><small>'+esc(lastSummary(x.g))+'</small></span>'+(x===best&&h.length>1?'<span class="tag" style="--c:var(--gym)">Best</span>':'')+'</div>').join('')+'</div>');
+}});
 
 /* ---------- muscle map: 21 muscles, front and back. When each was last trained, what it does, and what in your plan works it ---------- */
 const MUS={
@@ -2975,6 +3065,103 @@ ACTS['green-del']=el=>{
   if(item)toast('Removed',()=>{const a2=greens();a2.push(item);S.set('dr:green',a2);if(linked){const s2=spends();s2.push(linked);S.set('dr:spends',s2);}});
 };
 
+/* ---------- To do: today's list, next thing at the top. Anything not done rolls over to the next day. ---------- */
+function todos(){return list('dr:todo');}
+function saveTodos(a){const cut=dkey(addDays(rDate(),-14));S.set('dr:todo',a.filter(x=>x&&(!x.done||x.done>=cut)).slice(-300));}
+/* in the evening, new ones are for tomorrow, so you can plan the day before */
+const tmrwKey=()=>dkey(addDays(rDate(),1));
+function todoEve(){const ph=dayPhase();return ph==='evening'||ph==='late';}
+function todoToday(){
+  const dk=dayKey(),tk=tmrwKey(),eve=todoEve(),a=todos(),byO=(x,y)=>(x.o||0)-(y.o||0);
+  return {
+    open:a.filter(x=>!x.done&&x.d<=dk).sort(byO),
+    done:a.filter(x=>x.done===dk).sort((x,y)=>(x.at||0)-(y.at||0)),
+    tmrw:eve?a.filter(x=>!x.done&&x.d===tk).sort(byO):[],
+    later:a.filter(x=>!x.done&&x.d>dk&&!(eve&&x.d===tk))
+  };
+}
+function todoFrom(x){
+  const dk=dayKey();if(!x.d||x.d>=dk)return '';
+  const n=dayDiff(parseD(x.d),rDate());
+  return n===1?'From yesterday':'From '+(n<7?DOWL[parseD(x.d).getDay()]:label(parseD(x.d),{day:'numeric',month:'short'}));
+}
+let tdVT=false;
+function todoRows(){
+  const t=todoToday();
+  const row=(x,i,dn)=>{
+    const from=dn?'':todoFrom(x),next=!dn&&i===0&&t.open.length>1;
+    return '<div class="row todo'+(dn?' done':'')+(next?' next':'')+(POP==='t:'+x.id?' pop':'')+'" data-id="'+esc(x.id)+'"'+(tdVT?' style="view-transition-name:td-'+esc(x.id)+'"':'')+'>'+
+      '<button class="ck" type="button" data-act="td-tick" data-id="'+esc(x.id)+'" aria-pressed="'+dn+'" aria-label="'+(dn?'Not done: ':'Done: ')+esc(x.t)+'">'+IC.check+'</button>'+
+      '<button class="rt td-t" type="button" data-act="td-open" data-id="'+esc(x.id)+'"><b>'+esc(x.t)+'</b>'+(next||from?'<small>'+(next?'<span class="nx">Next up</span>':'')+(next&&from?'. ':'')+esc(from)+'</small>':'')+'</button></div>';
+  };
+  return t.open.map((x,i)=>row(x,i,false)).join('')+t.done.map((x,i)=>row(x,i,true)).join('')+
+    (t.tmrw.length?'<div class="row td-h"><span>Tomorrow</span></div>'+t.tmrw.map(x=>row(x,1,false)).join(''):'');
+}
+function todoMeta(){const t=todoToday(),n=t.open.length+t.done.length;return n?t.done.length+' of '+n:'';}
+function todoSec(){
+  const t=todoToday(),n=t.open.length+t.done.length;
+  return sec('To do','<div class="card list todos"><div id="todo-list">'+todoRows()+'</div>'+
+      '<div class="row td-add"><span class="ck add">'+IC.plus+'</span><input class="in" id="todo-in" maxlength="80" placeholder="'+todoPh(n)+'" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Add a to-do"></div></div>'+
+      (t.later.length?'<p class="foot">'+plural(t.later.length,'thing')+' saved for later.</p>':(n?'':'<p class="foot">Anything you don’t finish moves to tomorrow.</p>')),
+    '<span class="meta" id="todo-meta">'+todoMeta()+'</span>');
+}
+function refreshTodo(){
+  const l=$('#todo-list');if(!l){renderAll();return;}
+  l.innerHTML=todoRows();
+  const m=$('#todo-meta');if(m)m.textContent=todoMeta();
+  const i=$('#todo-in');if(i){const t=todoToday();i.placeholder=todoPh(t.open.length+t.done.length);}
+  POP=null;
+}
+/* ticking one off slides it down to the done ones instead of jumping */
+function todoMove(fn){
+  if(!canVT()||calm()||!$('#todo-list')){fn();refreshTodo();return;}
+  $$('#todo-list .row.todo').forEach(r=>{r.style.viewTransitionName='td-'+r.dataset.id;});
+  tdVT=true;
+  const t=vt(()=>{fn();refreshTodo();},'list');
+  const end=()=>{tdVT=false;$$('#todo-list .row.todo').forEach(r=>{r.style.viewTransitionName='';});};
+  if(t)t.finished.then(end,end);else end();
+}
+function addTodo(){
+  const i=$('#todo-in');if(!i)return;
+  const v=(i.value||'').trim().slice(0,80);i.value='';if(!v)return;
+  const a=todos(),o=a.reduce((m,x)=>Math.max(m,x.o||0),0)+1,item={id:uid(),t:v,d:todoEve()?tmrwKey():dayKey(),o:o};
+  a.push(item);saveTodos(a);haptic();
+  todoMove(()=>{});
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='todo-in'){e.preventDefault();addTodo();}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='todo-in')addTodo();});
+ACTS['td-tick']=el=>{
+  const a=todos(),x=a.find(y=>y.id===el.dataset.id);if(!x)return;
+  const was=!!x.done,last=!was&&todoToday().open.length===1;
+  todoMove(()=>{
+    if(was){delete x.done;delete x.at;}else{x.done=dayKey();x.at=Date.now();POP='t:'+x.id;}
+    saveTodos(a);
+  });
+  if(!was)haptic();
+  if(last)toast('All done for today');
+};
+let TD=null;
+ACTS['td-open']=el=>{
+  const x=todos().find(y=>y.id===el.dataset.id);if(!x)return;TD=x.id;
+  openSheet({title:'To-do',action:['Save','td-save'],body:
+    '<input class="in" id="td-edit" maxlength="80" value="'+esc(x.t)+'" autocomplete="off" autocapitalize="sentences" aria-label="To-do">'+
+    '<div class="stack">'+
+      (x.done?'':(x.d>dayKey()?'<button class="btn tinted" type="button" data-act="td-today">Move to today</button>':'<button class="btn tinted" type="button" data-act="td-first">Do this next</button><button class="btn tinted" type="button" data-act="td-tmrw">Move to tomorrow</button>'))+
+      '<button class="btn danger" type="button" data-act="td-del">Delete</button>'+
+    '</div>'},el);
+};
+function tdChange(f,msg){
+  const a=todos(),before=a.map(x=>Object.assign({},x)),x=a.find(y=>y.id===TD);if(!x)return;
+  const keep=f(a,x);saveTodos(keep||a);closeSheet();haptic();renderAll();
+  if(msg)toast(msg,()=>S.set('dr:todo',before));
+}
+ACTS['td-save']=()=>{const v=($('#td-edit').value||'').trim().slice(0,80);if(!v){ACTS['td-del']();return;}tdChange((a,x)=>{x.t=v;});};
+ACTS['td-first']=()=>tdChange((a,x)=>{x.o=a.reduce((m,y)=>Math.min(m,y.o||0),0)-1;},'Moved to the top');
+ACTS['td-tmrw']=()=>tdChange((a,x)=>{x.d=tmrwKey();},'Moved to tomorrow');
+ACTS['td-today']=()=>tdChange((a,x)=>{x.d=dayKey();},'Moved to today');
+function todoPh(n){return todoEve()?'Add something for tomorrow':(n?'Add another':'Add something to do today');}
+ACTS['td-del']=()=>tdChange(a=>a.filter(y=>y.id!==TD),'Deleted');
+
 /* ---------- Today: a live clock, then only what matters at this time of day ---------- */
 const MOODS=[{v:1,l:'Rough',c:'var(--indigo)'},{v:2,l:'Low',c:'var(--teal)'},{v:3,l:'Okay',c:'var(--gray)'},{v:4,l:'Good',c:'var(--green)'},{v:5,l:'Great',c:'var(--orange)'}];
 function moodOf(d){const m=S.get('dr:mood:'+d,null);return (m&&m.v)?m:null;}
@@ -3076,6 +3263,8 @@ RENDER.push(function renderToday(){
   const mood=sec('How was today?',moodBlock(md));
   const day=sec('Your day','<div class="ringrow">'+ringsSVG(ringsData())+'<div class="legend">'+[['Routine','var(--r1)',0],['Body','var(--r2)',1],['Mind','var(--r3)',2]].map(x=>{const v=ringsData()[x[2]];return '<div><small style="color:'+x[1]+'">'+x[0]+'</small><b>'+v[0]+'<span>/'+v[1]+'</span></b></div>';}).join('')+'</div></div>'+
     '<div class="daily">'+DAILY.map(x=>{const on=dlDone(x,dk);return '<button type="button" class="dl'+(on?' on':'')+(POP==='d:'+x.id?' pop':'')+'" data-act="dl" data-id="'+x.id+'" style="--c:'+x.c+'" aria-pressed="'+on+'"><span class="ck'+(on?' on':'')+'">'+IC.check+'</span><b>'+x.l+'</b></button>';}).join('')+'</div>');
+  /* typing a to-do when the screen refreshes? keep what you typed and the keyboard up */
+  const ae=document.activeElement,typing=ae&&ae.id==='todo-in'?ae.value:null;
   $('#v-today').innerHTML=
     '<div class="lt"><span class="date">'+esc(label(new Date(),{weekday:'long',day:'numeric',month:'long'}))+'</span><h1 class="greet">'+greet+(s.name?', '+esc(s.name):'')+'</h1></div>'+
     '<div class="hero" id="hero">'+heroInner()+'</div>'+paydayCard()+
@@ -3085,8 +3274,9 @@ RENDER.push(function renderToday(){
       '<a class="qa" href="#yoga">'+icon('yoga','var(--yoga)')+'Yoga</a>'+
       '<a class="qa" href="#breathe">'+icon('wind','var(--breathe)')+'Breathe</a>'+
     '</div>'+
-    (showNight?night+mood:'')+
-    (showMorning?morning:'')+
+    (showNight?night+todoSec()+mood:'')+
+    (showMorning?morning+todoSec():'')+
+    (!showNight&&!showMorning?todoSec():'')+
     (showNight?'':work)+
     day+greenCard()+
     '<div class="tiles">'+
@@ -3094,6 +3284,7 @@ RENDER.push(function renderToday(){
       '<a class="tile" href="#money/work" style="--c:var(--work)"><small>Next pay</small><b>'+(np?esc(shortWhen(np.d)):'Not set')+'</b><span>'+(np?esc(np.job):'Add jobs in Settings')+'</span></a>'+
     '</div>'+
     (owed>0.004?'<a class="card row" href="#money">'+icon('pound','var(--purple)')+'<span class="rt"><b>'+money(owed)+' to your tax pot</b><small>Move it when you can</small></span>'+IC.chev+'</a>':'');
+  if(typing!=null){const ti=$('#todo-in');if(ti){ti.value=typing;try{ti.focus({preventScroll:true});}catch(e){}}}
   animateRings();
 });
 ACTS['go-wk']=el=>{scrollPos['gym/w/'+el.dataset.dow]=0;go('gym/w/'+el.dataset.dow,'tab');};
