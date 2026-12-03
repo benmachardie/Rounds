@@ -733,6 +733,83 @@ img,svg{-webkit-user-drag:none}
 .spark polyline{fill:none;stroke:var(--gym);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .spark circle{fill:var(--gym)}
 .chart{padding-top:12px}
+
+/* Gen 6: the month tracker on Money */
+.mhero .pace,.dhero .pace{font-size:17px;font-weight:600;color:var(--money);margin-top:-8px;letter-spacing:-.016em}
+.mhero .pace.neg,.dhero .pace.neg{color:var(--red)}
+.dbars{padding:18px 16px 12px}
+.dplot{position:relative;height:120px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end}
+.dplot > div{height:100%;display:flex;align-items:flex-end;justify-content:center;min-width:0}
+.dplot i{position:relative;display:block;width:100%;max-width:30px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,rgba(46,230,166,.95),rgba(46,230,166,.42));transition:height .6s var(--ease)}
+.dplot .over i{background:linear-gradient(180deg,#FFB340,rgba(255,159,10,.45))}
+.dplot .now i{box-shadow:0 0 16px rgba(46,230,166,.35)}
+.dplot .now.over i{box-shadow:0 0 16px rgba(255,159,10,.4)}
+.dplot i.z{height:3px;border-radius:2px;background:var(--fill2);box-shadow:none}
+.dplot .fut i.z{opacity:.35}
+.dplot em{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:4px;font-style:normal;font-family:var(--round);font-size:11px;font-weight:700;color:var(--label2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dplot .now em{color:var(--label)}
+.dline{position:absolute;left:-4px;right:-4px;height:0;border-top:1.5px dashed rgba(255,255,255,.32);z-index:1;pointer-events:none}
+.dlbl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:8px}
+.dlbl span{text-align:center;font-size:12px;font-weight:600;color:var(--label3)}
+.dlbl span.now{color:var(--label)}
+.mpace{display:flex;flex-direction:column;gap:12px}
+.mpace .inrow{align-items:baseline}
+.mpace .big{font-size:54px;font-weight:800;line-height:.95}
+.pbar{position:relative;height:12px;border-radius:999px;background:var(--fill)}
+.pbar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--money);transition:width .6s var(--ease)}
+.pbar.over i{background:linear-gradient(90deg,var(--money),var(--orange) 70%)}
+.pbar b{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px var(--card)}
+.note.warn{color:var(--orange);font-weight:600}
+.note.good{color:var(--money);font-weight:600}
+
+/* Gen 6: debts, overdraft first */
+.dhero{display:flex;flex-direction:column;gap:12px}
+.dhero .lbl{color:#FF6961}
+.dhero .big{font-size:84px;font-weight:800;line-height:.9;margin:2px 0 6px}
+.dhero .pace{color:var(--green)}
+.bar.tall{height:12px}
+.bar.thin{height:5px}
+.debt{flex-wrap:wrap;row-gap:0}
+.debt .bar{flex:0 0 calc(100% - 40px);margin:10px 0 2px 40px}
+.debts .row{align-items:flex-start;padding-top:14px;padding-bottom:14px}
+.debts .row + .row::before{left:56px}
+.debt .dn{flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,69,58,.18);color:#FF8A80;font-family:var(--round);font-size:14px;font-weight:700;margin-top:-1px}
+.debt .rt small{white-space:normal;line-height:1.3}
+.debt .bar i,.odcard .bar i{background:var(--green)}
+.odcard{display:flex;flex-direction:column;gap:12px;padding:18px;border:0;width:100%;text-align:left;color:inherit;cursor:pointer;background:radial-gradient(120% 130% at 100% 0%,rgba(255,69,58,.24),rgba(0,0,0,0) 62%),var(--card)}
+.odcard .inrow{align-items:baseline}
+.odbig{font-family:var(--display);font-weight:800;font-size:48px;line-height:1;font-variant-numeric:tabular-nums}
+.odcard .note{font-size:14px;line-height:1.35}
+.sheet .dbhint{text-align:center;margin-top:-8px;font-size:14px}
+.row.inrow label{flex:0 0 auto;white-space:nowrap}
+.dbin,.dbnum{flex:1;background:none!important;padding:6px 0;border-radius:0;text-align:right}
+
+/* Gen 6: your week */
+.wklink{margin-top:4px;height:40px;font-size:16px}
+.wklink svg{width:17px;height:17px}
+.rcard h2{font-size:31px;line-height:32px;padding-right:54px}
+.tile b .of{font-style:normal;font-size:24px;color:var(--label2);margin-left:2px}
+.rgrid{padding:8px 12px 6px}
+.rg-r{display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));align-items:center;min-height:40px}
+.rg-r + .rg-r{border-top:.5px solid var(--sep)}
+.rg-r > b{font-size:13px;font-weight:600;color:var(--label2)}
+.rg-r > span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+.rg-h{min-height:46px}
+.rg-h span{font-size:13px;font-weight:700;color:var(--label2);line-height:1.1}
+.rg-h span small{font-family:var(--round);font-size:12px;font-weight:600;color:var(--label3);margin-top:3px}
+.rg-h span.now,.rg-h span.now small{color:var(--today)}
+.md{width:16px;height:16px;border-radius:50%;display:block;background:var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) 55%,transparent)}
+.md.none{background:none;box-shadow:inset 0 0 0 1.5px var(--label3)}
+.tk{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--gym);color:#000}
+.tk svg{width:12px;height:12px}
+.tk.none{width:6px;height:6px;background:var(--fill2)}
+.rg-sp em{font-style:normal;font-family:var(--round);font-size:11.5px;font-weight:700;color:var(--label);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rg-sp em.over{color:var(--orange)}
+.rg-sp em.zero{color:var(--money)}
+.rkeys{justify-content:center;font-size:12px;gap:6px 12px}
+.up .dayb{flex-direction:column;align-items:center;justify-content:center;padding:0;gap:1px}
+.up .dayb b{line-height:1}
+.up .dayb small{margin:0;font-size:10px;line-height:1}
 </style>
 </head>
 <body>
@@ -901,7 +978,7 @@ const IC={
   yoga:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="4.3" r="2.3"/><path d="M12 7.6c-1.3 0-2.3.8-2.5 2l-.5 3.1-3.3-2.2a1.15 1.15 0 0 0-1.3 1.9l4.6 3.1c.6.4 1.4.1 1.6-.6L12 12.6l1.4 2.3c.2.7 1 1 1.6.6l4.6-3.1a1.15 1.15 0 0 0-1.3-1.9l-3.3 2.2-.5-3.1c-.2-1.2-1.2-2-2.5-2z"/><path d="M3.6 18.4c0-1 .9-1.8 1.9-1.6l6.5 1 6.5-1c1-.2 1.9.6 1.9 1.6 0 .8-.6 1.5-1.4 1.6l-7 .9-7-.9c-.8-.1-1.4-.8-1.4-1.6z"/></svg>',
   wind:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 8.5h10.5a3 3 0 1 0-3-3"/><path d="M3 15.5h14.5a3 3 0 1 1-3 3"/><path d="M3 12h16"/></svg>',
   square:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>',
-  swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h14.5L15 5M20 15.5H5.5L9 19"/></svg>',
+  card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.8" y="5.4" width="18.4" height="13.2" rx="2.6"/><path d="M2.8 9.9h18.4M6.6 15h3.2"/></svg>',chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6M10 20V9M15 20v-4M20 20V5"/></svg>',swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h14.5L15 5M20 15.5H5.5L9 19"/></svg>',
   home:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.2 3.3a1.2 1.2 0 0 1 1.6 0l8 7.1c.8.7.3 2.1-.8 2.1H19v6.8a1.7 1.7 0 0 1-1.7 1.7h-3v-5.3h-4.6V21h-3A1.7 1.7 0 0 1 5 19.3v-6.8H4c-1.1 0-1.6-1.4-.8-2.1z"/></svg>',
   tree:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8 5.2 10.6h3.2L4 16.6h6.9v4.6a1.1 1.1 0 0 0 2.2 0v-4.6H20l-4.4-6h3.2z"/></svg>',
   refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>',
@@ -2768,6 +2845,51 @@ function catBars(arr){
   return '<ul class="cats">'+rows.map(r=>'<li>'+icon(r.c.id,r.c.c)+'<span>'+esc(r.c.l)+' <small>'+r.n+' time'+(r.n===1?'':'s')+(r.c.k?'':', not counted')+'</small></span><span class="rv strong num">'+money(r.a)+'</span><span class="cb"><i style="width:'+(r.a/max*100).toFixed(1)+'%;background:'+r.c.c+'"></i></span></li>').join('')+'</ul>';
 }
 
+/* the month tracker: what you can spend a day, each day against an even share of the limit, and the month's pace */
+const cspent=arr=>arr.filter(x=>counts(x.c)).reduce((t,x)=>t+(Number(x.a)||0),0);
+function weekDays(){
+  const wr=weekRange(),tk=dkey(todayD()),sp=spends();
+  return Array.from({length:7},(_,i)=>{const d=addDays(wr[2],i),k=dkey(d);return {d:d,k:k,a:cspent(sp.filter(x=>x.d===k)),now:k===tk,fut:k>tk};});
+}
+function perDayLine(left){
+  const n=dayDiff(todayD(),weekRange()[3])+1;
+  if(left<-0.004)return 'Over by '+money(-left)+' this week';
+  if(n<=1)return 'Last day of the week';
+  return 'About '+money(left/n,0)+' a day for '+n+' days';
+}
+function dayBars(days,limit){
+  const per=limit/7,max=Math.max(per*1.5,Math.max.apply(null,days.map(x=>x.a))*1.22)||1;
+  return '<div class="dbars" role="img" aria-label="'+esc(days.map(x=>DOWL[x.d.getDay()]+' '+money(x.a)).join(', '))+'">'+
+    '<div class="dplot"><b class="dline" style="bottom:'+(per/max*100).toFixed(1)+'%"></b>'+
+    days.map(x=>'<div class="'+[x.now?'now':'',x.fut?'fut':'',x.a>per+0.004?'over':''].join(' ').trim()+'">'+(x.a>0?'<i style="height:'+Math.max(4,x.a/max*100).toFixed(1)+'%"><em>'+money(x.a,0)+'</em></i>':'<i class="z"></i>')+'</div>').join('')+'</div>'+
+    '<div class="dlbl">'+days.map(x=>'<span'+(x.now?' class="now"':'')+'>'+DOW[x.d.getDay()].slice(0,1)+'</span>').join('')+'</div></div>';
+}
+function monthPace(){
+  const s=settings(),t=todayD(),y=t.getFullYear(),m=t.getMonth(),dim=new Date(y,m+1,0).getDate(),day=t.getDate();
+  const mk=dkey(t).slice(0,7),arr=spends().filter(x=>String(x.d).slice(0,7)===mk);
+  const byCat=id=>{const r=arr.filter(x=>x.c===id);return {n:r.length,a:r.reduce((a,x)=>a+(Number(x.a)||0),0)};};
+  const busy=new Set(arr.filter(x=>counts(x.c)).map(x=>x.d));
+  let free=0;for(let i=1;i<day;i++)if(!busy.has(dkey(new Date(y,m,i))))free++;
+  return {name:label(t,{month:'long'}),dim:dim,day:day,spent:cspent(arr),budget:s.limit*dim/7,pace:s.limit*day/7,food:byCat('food'),take:byCat('takeaway'),free:free};
+}
+function monthSec(){
+  const p=monthPace(),diff=p.spent-p.pace,pct=v=>Math.min(100,Math.max(0,v/(p.budget||1)*100)).toFixed(1);
+  const pl=(n,w)=>'<b>'+n+'</b><span>'+w+(n===1?'':'s');
+  return sec(esc(p.name),
+    '<div class="card pad mpace">'+
+      '<div class="inrow"><span class="big'+(p.spent>p.budget+0.004?' neg':'')+'">'+cu('m-mon',p.spent,'big')+'</span><span class="rv">of '+money(p.budget,0)+'</span></div>'+
+      '<div class="pbar'+(diff>0.5?' over':'')+'" role="img" aria-label="'+esc(money(p.spent))+' spent. By today you’d be at '+esc(money(p.pace,0))+'"><i style="width:'+pct(p.spent)+'%"></i><b style="left:'+pct(p.pace)+'%"></b></div>'+
+      '<p class="note '+(diff>0.5?'warn':'good')+'">'+(Math.abs(diff)<=0.5?'Right on track':(diff>0?money(diff,0)+' over':money(-diff,0)+' under')+' where you’d be by today')+'</p>'+
+    '</div>'+
+    '<div class="stats3">'+
+      '<div>'+pl(p.take.n,'takeaway')+(p.take.n?', '+money(p.take.a,0):'')+'</span></div>'+
+      '<div>'+pl(p.food.n,'food shop')+(p.food.n?', '+money(p.food.a,0):'')+'</span></div>'+
+      '<div>'+pl(p.free,'day')+' with no spends</span></div>'+
+    '</div>'+
+    '<p class="foot">'+money(settings().limit,0)+' a week is '+money(p.budget,0)+' for '+esc(p.name)+'. The white mark shows where you’d be by today.</p>',
+    meta('Day '+p.day+' of '+p.dim));
+}
+
 RENDER.push(function renderMoney(){
   const s=settings(),wr=weekRange();
   const wk=weekSpends().sort(bySort);
@@ -2799,11 +2921,15 @@ RENDER.push(function renderMoney(){
     '<div class="mhero">'+
       '<span class="lbl">Left this week</span>'+
       '<span class="big'+(left<0?' neg':'')+'">'+cu('m-left',left,'big')+'</span>'+
+      '<span class="pace'+(left<-0.004?' neg':'')+'">'+esc(perDayLine(left))+'</span>'+
       '<div class="meter" role="img" aria-label="'+esc(money(spent))+' of '+esc(money(s.limit,0))+' spent">'+segs.map(x=>'<i style="width:'+(x.a/denom*100).toFixed(2)+'%;background:'+x.c.c+'"></i>').join('')+'</div>'+
       '<div class="inrow"><span class="rv">'+money(spent)+' of '+money(s.limit,0)+' spent</span><span class="rv">Resets '+esc(resets)+'</span></div>'+
       (segs.length?'<div class="keys">'+segs.map(x=>'<span style="--c:'+x.c.c+'"><i></i>'+esc(x.c.l)+' '+esc(money(x.a))+'</span>').join('')+'</div>':'')+
     '</div>'+
-    '<button class="btn fill" type="button" data-act="add-spend">'+IC.plus+'Add spend</button>'+
+    '<div class="qas qadd" role="group" aria-label="Add a spend">'+['food','takeaway','fun','bits'].map(id=>{const c=cat(id);return '<button class="qa" type="button" data-act="add-spend" data-cat="'+id+'">'+icon(id,c.c)+esc(c.l)+'</button>';}).join('')+'</div>'+
+    sec('Each day','<div class="card">'+dayBars(weekDays(),s.limit)+'</div>',meta(money(s.limit/7,0)+' a day'))+
+    monthSec()+
+    sec('Debts',debtsRow())+
     sec('This week',wk.length?'<div class="card list icons">'+wk.map(x=>{const c=cat(x.c);return '<button class="row" type="button" data-act="edit-spend" data-id="'+esc(x.id)+'">'+icon(c.id,c.c)+'<span class="rt"><b>'+esc(x.n||c.l)+'</b><small>'+esc(c.l)+', '+esc(label(parseD(x.d)))+(c.k?'':', not counted')+'</small></span><span class="rv strong num">'+money(x.a)+'</span>'+IC.chev+'</button>';}).join('')+'</div><p class="foot">Fuel doesn’t count towards your weekly limit. Tap a spend to change it.</p>':'<div class="card"><p class="empty">Nothing logged this week yet. Tap Add spend after you buy something.</p></div>',wk.length?meta(wk.length+' logged'):'')+
     sec('Spending','<div class="segc" role="group" aria-label="Range"><button type="button" data-act="stat-range" data-r="week" aria-pressed="'+(statRange==='week')+'">This week</button><button type="button" data-act="stat-range" data-r="month" aria-pressed="'+(statRange==='month')+'">'+esc(label(t,{month:'long'}))+'</button></div><div class="card">'+catBars(statRange==='week'?wk:mon)+'</div>')+
     sec('Pay',js.length?'<div class="card pad stack"><p class="note muted">Got paid? Log it when it lands and it splits it for you, with 30% to your tax pot for self-employed pay.</p><button class="btn fill" type="button" data-act="pay-sheet">'+IC.plus+'Log a pay</button></div>':'<div class="card pad stack"><p class="note muted">Add your jobs in Settings to log pay.</p><button class="btn tinted" type="button" data-act="settings">Open Settings</button></div>')+
@@ -2851,7 +2977,7 @@ function spendSheet(item,src){
   spCat=c;
   fitAmt($('#sp-amt'));
 }
-ACTS['add-spend']=el=>spendSheet(null,el);
+ACTS['add-spend']=el=>{const c=el&&el.dataset?el.dataset.cat:null;if(c&&CATS.some(k=>k.id===c))spCat=c;spendSheet(null,el);};
 ACTS['edit-spend']=el=>{const it=spends().find(x=>x.id===el.dataset.id);if(it)spendSheet(it,el);};
 ACTS['sp-cat']=el=>{spCat=el.dataset.cat;$$('[data-act="sp-cat"]').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));};
 ACTS['spend-save']=el=>{
@@ -2909,6 +3035,141 @@ ACTS['pay-sheet']=el=>{
     '<div class="chips wrap" role="group" aria-label="Who paid">'+js.map(j=>'<button type="button" class="chip" data-act="pay-job" data-id="'+esc(j.id)+'" aria-pressed="'+(j.id===payJob)+'">'+esc(j.n)+'</button>').join('')+'</div>'+
     '<div id="pay-out"></div>'},el);
   fitAmt($('#pay-amt'));renderPayOut();
+};
+
+/* ---------- Debts: what you owe, in the order to clear it. The overdraft goes first because it charges every day. ---------- */
+const DKINDS=[['overdraft','Overdraft'],['card','Credit card'],['person','Owed to someone'],['paylater','Pay later'],['finance','Finance'],['student','Student finance'],['loan','Loan']];
+const dkindL=k=>(DKINDS.find(x=>x[0]===k)||['','Debt'])[1];
+function debts(){return list('dr:debts').filter(x=>x&&x.id);}
+const dbal=x=>Math.max(0,Number(x.bal)||0);
+const dstart=x=>Math.max(dbal(x),Number(x.start)||0);
+function debtsOpen(){return debts().filter(x=>dbal(x)>0.004).sort((a,b)=>(a.o||0)-(b.o||0));}
+function debtsPaid(){return debts().filter(x=>dbal(x)<=0.004);}
+/* the list you can reorder: everything still owed except the overdraft, which always goes first */
+function debtsRest(){const open=debtsOpen(),od=open.find(x=>x.k==='overdraft');return open.filter(x=>!od||x.id!==od.id);}
+function debtTotal(){return debtsOpen().reduce((t,x)=>t+dbal(x),0);}
+function debtPct(x){const s=dstart(x);return s>0?Math.min(100,Math.max(0,(s-dbal(x))/s*100)):100;}
+/* how many months at the payment you make, with interest if you've given a rate */
+function debtMonths(x){
+  const b=dbal(x),p=Number(x.pay)||0,r=(Number(x.apr)||0)/1200;
+  if(b<=0)return 0;if(p<=0)return null;
+  if(r>0){if(r*b>=p)return Infinity;return Math.ceil(-Math.log(1-r*b/p)/Math.log(1+r));}
+  return Math.ceil(b/p);
+}
+function debtWhen(x){
+  const n=debtMonths(x);if(n==null||n===0)return '';
+  if(n===Infinity)return 'The payment doesn’t cover the interest';
+  const t=todayD(),d=new Date(t.getFullYear(),t.getMonth()+n,1);
+  return 'Gone by '+label(d,{month:'short',year:'numeric'})+(Number(x.apr)>0?'':', roughly');
+}
+/* when it's all gone if you keep paying what you pay now. Once one clears, its payment moves to the next one in your order. */
+function debtFreeIn(){
+  const ds=debtsOpen().map(x=>({b:dbal(x),p:Number(x.pay)||0,r:(Number(x.apr)||0)/1200}));
+  if(!ds.length)return 0;
+  const budget=ds.reduce((t,x)=>t+x.p,0);if(budget<=0)return null;
+  for(let m=1;m<=600;m++){
+    let spare=budget;
+    ds.forEach(x=>{if(x.b>0.004){x.b+=x.b*x.r;const p=Math.min(x.p,x.b);x.b-=p;spare-=p;}});
+    for(const x of ds){if(spare<=0.004)break;if(x.b>0.004){const p=Math.min(spare,x.b);x.b-=p;spare-=p;}}
+    if(ds.every(x=>x.b<=0.004))return m;
+  }
+  return Infinity;
+}
+const monthsOn=n=>{const t=todayD();return label(new Date(t.getFullYear(),t.getMonth()+n,1),{month:'short',year:'numeric'});};
+/* what it was on a given day, from the balances you've saved */
+function debtBalOn(x,dk){
+  const h=(Array.isArray(x.hist)?x.hist:[]).filter(e=>e&&e.d<=dk).sort((a,b)=>a.d<b.d?-1:1);
+  if(h.length)return Number(h[h.length-1].bal)||0;
+  return x.since&&x.since<=dk?dstart(x):null;
+}
+function debtsRow(){
+  const all=debts(),open=debtsOpen();
+  if(!all.length)return '<a class="card row" href="#money/debts">'+icon('card','var(--red)')+'<span class="rt"><b>Track your debts</b><small>Add what you owe and clear it in the right order</small></span>'+IC.chev+'</a>';
+  const first=open[0];
+  return '<a class="card row debtrow" href="#money/debts">'+icon('card','var(--red)')+'<span class="rt"><b>'+(open.length?money(debtTotal(),0)+' to clear':'All paid off')+'</b><small>'+(first?'First: '+esc(first.n)+', '+money(dbal(first)):'Nothing left to pay')+'</small></span>'+IC.chev+'</a>';
+}
+function debtRowHTML(x,n){
+  const when=debtWhen(x),kl=dkindL(x.k);
+  const sm=[lc(kl)===lc(x.n)?'':kl,Number(x.pay)>0?money(x.pay)+' a month':''].filter(Boolean).join(', ');
+  return '<button class="row debt" type="button" data-act="debt-open" data-id="'+esc(x.id)+'"><span class="dn">'+n+'</span><span class="rt"><b>'+esc(x.n)+'</b><small>'+esc(sm+(sm&&when?'. ':'')+when)+'</small></span><span class="rv strong num">'+money(dbal(x))+'</span><span class="bar thin"><i style="width:'+debtPct(x).toFixed(1)+'%"></i></span></button>';
+}
+PAGES.push({re:/^money\/debts$/,title:()=>'Debts',parent:'money',right:()=>'<button class="nbtn" type="button" data-act="debt-add" aria-label="Add a debt">'+IC.plus+'</button>',render:()=>{
+  const all=debts(),open=debtsOpen(),paid=debtsPaid();
+  if(!all.length)return '<div class="phead" style="--c:var(--red)"><span class="lbl">Debts</span><h1>Nothing added yet</h1><p>Add what you owe, starting with the overdraft. Then update the balance after each payment.</p><button class="btn fill" type="button" data-act="debt-add">'+IC.plus+'Add a debt</button></div>';
+  const tot=debtTotal(),st=all.reduce((t,x)=>t+dstart(x),0),down=Math.max(0,st-tot),monthly=open.reduce((t,x)=>t+(Number(x.pay)||0),0);
+  const od=open.find(x=>x.k==='overdraft'),rest=open.filter(x=>x!==od),free=debtFreeIn();
+  return lt('Debts',open.length?esc(plural(open.length,'debt'))+' to clear':'All paid off')+
+    '<div class="dhero"><span class="lbl">Still to clear</span><span class="big">'+cu('d-tot',tot,'big')+'</span>'+
+      (free&&free!==Infinity?'<span class="pace">Debt-free by '+esc(monthsOn(free))+'</span>':(free===Infinity?'<span class="pace neg">The payments don’t cover the interest</span>':''))+
+      '<div class="bar tall"><i style="width:'+(st>0?(down/st*100).toFixed(1):'0')+'%;background:var(--green)"></i></div>'+
+      '<div class="inrow"><span class="rv">'+(down>0.004?money(down)+' cleared so far':'Nothing cleared yet')+'</span><span class="rv">'+(monthly>0?money(monthly)+' a month':'')+'</span></div></div>'+
+    (od?sec('Overdraft first','<button class="card odcard" type="button" data-act="debt-open" data-id="'+esc(od.id)+'"><span class="inrow"><b class="odbig">'+money(dbal(od))+'</b><span class="rv">to get back to £0</span></span><span class="bar tall"><i style="width:'+debtPct(od).toFixed(1)+'%"></i></span><span class="note muted">'+(debtPct(od)>0?money(dstart(od)-dbal(od))+' paid back so far. ':'')+'It charges interest every day, so spare money goes here first.</span></button>'):'')+
+    (rest.length?sec(od?'Then this order':'Clear them in this order','<div class="card list debts">'+rest.map((x,i)=>debtRowHTML(x,i+(od?2:1))).join('')+'</div>'):'')+
+    (paid.length?sec('Paid off','<div class="card list">'+paid.map(x=>'<button class="row" type="button" data-act="debt-open" data-id="'+esc(x.id)+'">'+icon('check','var(--green)')+'<span class="rt"><b>'+esc(x.n)+'</b><small>'+money(dstart(x))+' cleared</small></span>'+IC.chev+'</button>').join('')+'</div>'):'')+
+    '<p class="foot">Update a balance after each payment. Tap a debt to change it or move it up the list.</p>';
+}});
+let DB=null,DBK='loan';
+/* only the moves that make sense: nothing to move the overdraft, the top one can't go up, the last can't go down */
+function moveBtns(x){
+  const r=debtsRest(),i=r.findIndex(d=>d.id===x.id);
+  if(i<0||r.length<2)return '';
+  const b=[i>0?'<button class="btn tinted" type="button" data-act="debt-move" data-dir="-1">Move up</button>':'',i<r.length-1?'<button class="btn tinted" type="button" data-act="debt-move" data-dir="1">Move down</button>':''].filter(Boolean);
+  return b.length>1?'<div class="prow">'+b.join('')+'</div>':b.join('');
+}
+function debtSheet(x,src){
+  DB=x?x.id:null;DBK=x?(x.k||'loan'):'loan';
+  openSheet({title:x?x.n:'Add a Debt',action:x?['Save','debt-save']:['Add','debt-save'],focus:x?null:'#db-n',body:
+    '<div class="amt"><span>£</span><input id="db-bal" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="'+(x?'What you owe now':'How much you owe')+'" value="'+(x?esc(dbal(x).toFixed(2)):'')+'"></div>'+
+    '<p class="note muted dbhint">'+(x?'What you owe now':'How much you owe')+'</p>'+
+    (x&&Number(x.pay)>0&&dbal(x)>0?'<button class="btn tinted" type="button" data-act="debt-paid">Take off this month’s '+money(x.pay)+'</button>':'')+
+    '<div class="card list">'+
+      '<div class="row inrow"><label for="db-n">Name</label><input id="db-n" class="in dbin" maxlength="40" placeholder="Overdraft, loan, a mate" autocomplete="off" value="'+(x?esc(x.n):'')+'"></div>'+
+      '<div class="row inrow"><label for="db-pay">Monthly payment (£)</label><input id="db-pay" class="in dbnum" inputmode="decimal" placeholder="0" autocomplete="off" value="'+(x&&x.pay?esc(String(x.pay)):'')+'"></div>'+
+      '<div class="row inrow"><label for="db-apr">Interest (% a year)</label><input id="db-apr" class="in dbnum" inputmode="decimal" placeholder="Optional" autocomplete="off" value="'+(x&&x.apr?esc(String(x.apr)):'')+'"></div>'+
+    '</div>'+
+    '<div class="chips wrap" role="group" aria-label="Type of debt">'+DKINDS.map(d=>'<button type="button" class="chip" data-act="db-kind" data-k="'+d[0]+'" aria-pressed="'+(d[0]===DBK)+'">'+d[1]+'</button>').join('')+'</div>'+
+    (x?moveBtns(x)+'<button class="btn danger" type="button" data-act="debt-del">Delete</button>':'<p class="foot">The monthly payment and interest are optional. With them, it works out when the debt is gone.</p>')
+  },src);
+  fitAmt($('#db-bal'));
+}
+ACTS['debt-add']=el=>debtSheet(null,el);
+ACTS['debt-open']=el=>{const x=debts().find(d=>d.id===el.dataset.id);if(x)debtSheet(x,el);};
+ACTS['db-kind']=el=>{DBK=el.dataset.k;$$('[data-act="db-kind"]').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));};
+ACTS['debt-paid']=()=>{const x=debts().find(d=>d.id===DB),i=$('#db-bal');if(!x||!i)return;const v=num(i.value),cur=Number.isFinite(v)?v:dbal(x);i.value=Math.max(0,round2(cur-(Number(x.pay)||0))).toFixed(2);fitAmt(i);haptic();};
+ACTS['debt-save']=()=>{
+  const bal=num($('#db-bal').value),n=($('#db-n').value||'').trim().slice(0,40),pay=num($('#db-pay').value),apr=num($('#db-apr').value);
+  if(!Number.isFinite(bal)||bal<0){toast('Type what you owe.');$('#db-bal').focus();return;}
+  if(!n){toast('Give it a name.');$('#db-n').focus();return;}
+  const a=debts(),before=JSON.stringify(a),dk=dkey();
+  const setHist=(x,b)=>{const h=(Array.isArray(x.hist)?x.hist:[]).filter(e=>e&&e.d!==dk);h.push({d:dk,bal:round2(b)});x.hist=h.slice(-120);};
+  let x=DB?a.find(d=>d.id===DB):null,cleared=false;
+  if(x){
+    const was=dbal(x);
+    if(Math.abs(was-bal)>0.004)setHist(x,bal);
+    if(bal>dstart(x))x.start=round2(bal);
+    cleared=was>0.004&&bal<=0.004;
+    Object.assign(x,{n:n,k:DBK,bal:round2(bal),pay:Number.isFinite(pay)&&pay>0?round2(pay):0,apr:Number.isFinite(apr)&&apr>0?Math.min(99,round2(apr)):0});
+  }else{
+    const os=a.map(d=>d.o||0),o=DBK==='overdraft'?(os.length?Math.min.apply(null,os)-1:0):(os.length?Math.max.apply(null,os)+1:0);
+    x={id:uid(),n:n,k:DBK,bal:round2(bal),start:round2(bal),pay:Number.isFinite(pay)&&pay>0?round2(pay):0,apr:Number.isFinite(apr)&&apr>0?Math.min(99,round2(apr)):0,o:o,since:dk,hist:[{d:dk,bal:round2(bal)}]};
+    a.push(x);
+  }
+  S.set('dr:debts',a);closeSheet();haptic();renderAll();
+  toast(cleared?x.n+' paid off':(DB?'Saved':x.n+' added'),()=>S.set('dr:debts',JSON.parse(before)));
+};
+ACTS['debt-move']=el=>{
+  const dir=Number(el.dataset.dir),a=debts(),od=debtsOpen().find(x=>x.k==='overdraft');
+  const rest=debtsRest().map(r=>a.find(x=>x.id===r.id)),i=rest.findIndex(x=>x.id===DB),j=i+dir;
+  if(i<0||j<0||j>=rest.length){toast(dir<0?'It’s already at the top.':'It’s already at the bottom.');return;}
+  const t=rest[i];rest[i]=rest[j];rest[j]=t;
+  if(od){const o=a.find(x=>x.id===od.id);if(o)o.o=0;}
+  rest.forEach((x,k)=>{x.o=k+1;});
+  S.set('dr:debts',a);closeSheet();haptic();renderAll();toast(dir<0?'Moved up':'Moved down');
+};
+ACTS['debt-del']=()=>{
+  const a=debts(),x=a.find(d=>d.id===DB);if(!x)return;
+  S.set('dr:debts',a.filter(d=>d.id!==DB));closeSheet();renderAll();
+  toast('Deleted '+x.n,()=>{const b=debts();b.push(x);S.set('dr:debts',b);});
 };
 
 /* ---------- Work: a page under Money for shifts, mileage, pay days and the tax return ---------- */
@@ -3162,6 +3423,115 @@ ACTS['td-today']=()=>tdChange((a,x)=>{x.d=dayKey();},'Moved to today');
 function todoPh(n){return todoEve()?'Add something for tomorrow':(n?'Add another':'Add something to do today');}
 ACTS['td-del']=()=>tdChange(a=>a.filter(y=>y.id!==TD),'Deleted');
 
+/* ---------- Your week: a Sunday look back at money, training and how the days went, Monday to Sunday ---------- */
+let rcOff=null; /* null picks for you: last week on a Monday morning, otherwise this week */
+function rcAuto(){return rDate().getDay()===1&&new Date().getHours()<12?-1:0;}
+/* Sunday from midday (and the small hours after), or Monday morning */
+function recapTime(){const dw=rDate().getDay(),h=new Date().getHours();return (dw===0&&(h>=12||h<4))||(dw===1&&h>=4&&h<12);}
+function rcRange(off){const t=rDate(),a=addDays(t,-((t.getDay()+6)%7)+7*off),b=addDays(a,6);return {a:a,b:b,ak:dkey(a),bk:dkey(b)};}
+const rcLabel=r=>label(r.a,{weekday:'short',day:'numeric',month:'short'})+' to '+label(r.b,{weekday:'short',day:'numeric',month:'short'});
+function bestText(x,k){
+  if(k==='b')return x.v+' reps';
+  if(k==='t')return x.v+' sec';
+  const top=(x.g.sets||[]).filter(s=>!s.dr).reduce((b,s)=>{const e=e1rm(Number(s.w)||0,Number(s.r)||0);return !b||e>b.e?{s:s,e:e}:b;},null);
+  return top?setText(top.s,'w'):wfmt(x.v)+' kg';
+}
+/* lifts where this week beat everything before it */
+function weekBests(r){
+  const names={};gymLogs().forEach(g=>{if(g.d>=r.ak&&g.d<=r.bk&&g.ex)names[lc(g.ex)]=g.ex;});
+  const out=[];
+  Object.keys(names).forEach(n=>{
+    const h=exHistory(n),pre=h.filter(x=>x.d<r.ak),inw=h.filter(x=>x.d>=r.ak&&x.d<=r.bk);
+    if(!pre.length||!inw.length)return;
+    const k=inw[inw.length-1].k,m=x=>k==='w'?x.e1:x.v;
+    const pb=Math.max.apply(null,pre.map(m)),top=inw.reduce((b,x)=>m(x)>m(b)?x:b,inw[0]);
+    if(pb>0&&m(top)>pb+0.01)out.push({n:names[n],txt:bestText(top,k),gain:(m(top)-pb)/pb});
+  });
+  return out.sort((a,b)=>b.gain-a.gain);
+}
+function recapData(off){
+  const r=rcRange(off),tk=dayKey(),inR=x=>x&&x.d>=r.ak&&x.d<=r.bk;
+  const sp=spends().filter(inR),full=new Set(getDays());
+  const days=Array.from({length:7},(_,i)=>{
+    const d=addDays(r.a,i),k=dkey(d),fut=k>tk,m=fut?null:moodOf(k);
+    return {d:d,k:k,fut:fut,now:k===tk,a:cspent(sp.filter(x=>x.d===k)),wk:!fut&&(gymDone(k)||bjjDone(k)),mood:m?(MOODS.find(o=>o.v===m.v)||null):null,full:full.has(k)};
+  });
+  const el=days.filter(x=>!x.fut),gl=gymLogs().filter(inR);
+  const prev=rcRange(off-1),ps=pays().filter(inR),ml=mindLogs().filter(inR),gr=greens().filter(inR);
+  const yo=ml.filter(x=>x.k==='yoga'),br=ml.filter(x=>x.k==='breath'),mv=el.map(x=>x.mood).filter(Boolean);
+  let paid=0;const eve=dkey(addDays(r.a,-1));
+  debts().forEach(x=>{const b0=debtBalOn(x,eve),b1=debtBalOn(x,r.bk);if(b0!=null&&b1!=null&&b0>b1)paid+=b0-b1;});
+  return {r:r,days:days,elapsed:el.length,sp:sp,spent:cspent(sp),prevSpent:cspent(spends().filter(x=>x.d>=prev.ak&&x.d<=prev.bk)),
+    wdays:days.filter(x=>x.wk).length,sets:gl.reduce((a,g)=>a+(g.sets||[]).length,0),
+    vol:Math.round(gl.reduce((a,g)=>a+((g.k||'w')==='w'?(g.sets||[]).reduce((b,s)=>b+(Number(s.w)||0)*(Number(s.r)||0),0):0),0)),
+    bests:weekBests(r),todos:todos().filter(x=>x.done&&x.done>=r.ak&&x.done<=r.bk).length,mornings:el.filter(x=>x.full).length,
+    pay:ps.reduce((a,p)=>a+(Number(p.a)||0),0),payN:ps.length,tax:ps.reduce((a,p)=>a+(Number(p.tax)||0),0),paid:round2(paid),
+    yoga:{n:yo.length,m:yo.reduce((a,x)=>a+(Number(x.m)||0),0)},breath:{n:br.length,m:br.reduce((a,x)=>a+(Number(x.m)||0),0)},
+    mood:mv.length?{n:mv.length,l:MOODS[Math.min(4,Math.max(0,Math.round(mv.reduce((a,x)=>a+x.v,0)/mv.length)-1))].l}:null,
+    green:{n:gr.length,out:gr.filter(x=>x.nature).length}};
+}
+/* bills and pay days coming up: on a Sunday that's next Monday to Sunday, otherwise the next seven days from today */
+const upSun=()=>todayD().getDay()===0;
+function comingUp(){
+  const t=todayD(),s0=upSun()?addDays(t,1):t,end=addDays(s0,6),out=[];
+  for(let i=0;i<7;i++){
+    const d=addDays(s0,i),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+    list('dr:bills').forEach(b=>{const bd=Math.min(Number(b.d)||0,last);if(bd===d.getDate())out.push({d:d,n:b.n||'Bill',a:Number(b.a)||0,bill:true});});
+  }
+  jobs().forEach(j=>{const d=payDate(j,s0);if(d&&d<=end)out.push({d:d,n:(j.n||'Pay')+' pays',pay:true});});
+  return out.sort((a,b)=>a.d-b.d||(a.pay?-1:1));
+}
+function recapCard(){
+  if(!recapTime())return '';
+  const off=rcAuto(),R=recapData(off);
+  return '<a class="feat rcard" href="#today/week" style="--c:var(--today)"><span class="ficon">'+IC.chart+'</span><span class="lbl">'+(off?'Last week':'Your week')+'</span>'+
+    '<h2>'+esc(money(R.spent,0))+' spent, '+plural(R.wdays,'workout')+'</h2><p>'+esc(plural(R.todos,'to-do')+' done, '+plural(R.mornings,'full morning'))+'</p></a>';
+}
+PAGES.push({re:/^today\/week$/,title:()=>'Your Week',parent:'today',render:()=>{
+  const off=rcOff==null?rcAuto():Math.max(-1,Math.min(0,rcOff)),R=recapData(off),s=settings(),lim=s.limit,per=lim/7;
+  const over=R.spent-lim,cmp=R.spent-R.prevSpent;
+  const day=(x,inner)=>'<span'+(x.now?' class="now"':'')+'>'+(x.fut?'':inner)+'</span>';
+  const up=comingUp(),bills=up.filter(x=>x.bill).reduce((a,x)=>a+x.a,0);
+  const extra=[
+    R.payN?['Pay in',plural(R.payN,'pay'),money(R.pay)]:null,
+    R.tax>0.004?['Set aside for tax','30% of self-employed pay',money(R.tax)]:null,
+    R.paid>0.004?['Debts paid down','From the balances you saved',money(R.paid)]:null
+  ].filter(Boolean);
+  const od=debtsOpen().find(x=>x.k==='overdraft');
+  if(od)extra.push(['Overdraft now','Clear it first',money(dbal(od))]);
+  return lt('Your week',esc(rcLabel(R.r)))+
+    '<div class="segc" role="group" aria-label="Which week"><button type="button" data-act="rc-wk" data-o="-1" aria-pressed="'+(off===-1)+'">Last week</button><button type="button" data-act="rc-wk" data-o="0" aria-pressed="'+(off===0)+'">This week</button></div>'+
+    '<div class="tiles">'+
+      '<a class="tile" href="#money" style="--c:var(--money)"><small>Spent</small><b class="'+(over>0.004?'down':'')+'">'+cu('rc-sp',R.spent,'money0')+'</b><span>'+(over>0.004?money(over,0)+' over ':money(-over,0)+' under ')+money(lim,0)+'</span></a>'+
+      '<a class="tile" href="#gym" style="--c:var(--gym)"><small>Workouts</small><b>'+R.wdays+'</b><span>'+(R.sets?plural(R.sets,'set'):'Gym or BJJ')+'</span></a>'+
+      '<div class="tile" style="--c:var(--today)"><small>To-dos done</small><b>'+R.todos+'</b><span>ticked off</span></div>'+
+      '<div class="tile" style="--c:var(--r1b)"><small>Full mornings</small><b>'+R.mornings+'<em class="of">/'+R.elapsed+'</em></b><span>every step ticked</span></div>'+
+    '</div>'+
+    sec('Day by day','<div class="card rgrid">'+
+        '<div class="rg-r rg-h"><b></b>'+R.days.map(x=>'<span'+(x.now?' class="now"':'')+'>'+DOW[x.d.getDay()].slice(0,1)+'<small>'+x.d.getDate()+'</small></span>').join('')+'</div>'+
+        '<div class="rg-r"><b>Mood</b>'+R.days.map(x=>day(x,x.mood?'<i class="md" style="--c:'+x.mood.c+'" title="'+esc(x.mood.l)+'"></i>':'<i class="md none"></i>')).join('')+'</div>'+
+        '<div class="rg-r"><b>Gym</b>'+R.days.map(x=>day(x,x.wk?'<i class="tk">'+IC.check+'</i>':'<i class="tk none"></i>')).join('')+'</div>'+
+        '<div class="rg-r rg-sp"><b>Spent</b>'+R.days.map(x=>day(x,'<em class="'+(x.a>per+0.004?'over':(x.a>0?'':'zero'))+'">'+money(x.a,0)+'</em>')).join('')+'</div>'+
+      '</div>'+
+      '<div class="keys rkeys">'+MOODS.map(m=>'<span style="--c:'+m.c+'"><i></i>'+m.l+'</span>').join('')+'</div>')+
+    sec('Money','<div class="card">'+catBars(R.sp)+'</div>'+
+      (extra.length?'<div class="card list">'+extra.map(x=>'<div class="row"><span class="rt"><b>'+x[0]+'</b><small>'+x[1]+'</small></span><span class="rv strong num">'+x[2]+'</span></div>').join('')+'</div>':'')+
+      (R.prevSpent>0.004?'<p class="foot">'+(Math.abs(cmp)<0.5?'The same as the week before.':money(Math.abs(cmp),0)+(cmp<0?' less':' more')+' than the week before.')+' Fuel isn’t counted.</p>':''),
+      R.sp.length?meta(plural(R.sp.length,'spend')):'')+
+    sec('Training','<div class="stats3"><div><b>'+R.wdays+'</b><span>days trained</span></div><div><b>'+R.sets+'</b><span>sets</span></div><div><b>'+R.vol.toLocaleString('en-GB')+'</b><span>kg lifted in total</span></div></div>'+
+      (R.bests.length?'<div class="card list icons prog">'+R.bests.slice(0,5).map(b=>'<a class="row" href="#gym/x/'+exKey(b.n)+'">'+icon('dumbbell','var(--gym)')+'<span class="rt"><b>'+esc(b.n)+'</b><small>New best: '+esc(b.txt)+'</small></span>'+IC.chev+'</a>').join('')+'</div>':''),
+      R.bests.length?meta(plural(R.bests.length,'new best'),true):'')+
+    sec('Mind and body','<div class="card list icons">'+
+      '<div class="row">'+icon('yoga','var(--yoga)')+'<span class="rt"><b>Yoga and stretching</b><small>'+(R.yoga.n?R.yoga.m+' min in total':'None this week')+'</small></span><span class="rv strong num">'+R.yoga.n+'</span></div>'+
+      '<div class="row">'+icon('wind','var(--breathe)')+'<span class="rt"><b>Breathwork</b><small>'+(R.breath.n?R.breath.m+' min in total':'None this week')+'</small></span><span class="rv strong num">'+R.breath.n+'</span></div>'+
+      '<div class="row">'+icon('face','var(--r3)')+'<span class="rt"><b>Check-ins</b><small>'+(R.mood?'Mostly '+esc(R.mood.l):'None this week')+'</small></span><span class="rv strong num">'+(R.mood?R.mood.n:0)+'</span></div>'+
+      '<div class="row">'+icon('leaf','var(--leaf)')+'<span class="rt"><b>Green</b><small>'+(R.green.n?R.green.out+' outside':'None this week')+'</small></span><span class="rv strong num">'+R.green.n+'</span></div>'+
+    '</div>')+
+    sec('Coming up',up.length?'<div class="card list bills up">'+up.map(x=>'<div class="row"><span class="dayb"><b>'+x.d.getDate()+'</b><small>'+esc(DOW[x.d.getDay()])+'</small></span><span class="rt"><b>'+esc(x.n)+'</b><small>'+(x.pay?'Pay day':'Bill')+({Today:', today',Tomorrow:', tomorrow'}[whenLabel(x.d)]||'')+'</small></span>'+(x.bill?'<span class="rv num">'+money(x.a)+'</span>':'')+'</div>').join('')+'</div>'+
+      (bills>0?'<p class="foot">'+money(bills)+' of bills '+(upSun()?'next week':'in the next 7 days')+'.</p>':''):'<div class="card"><p class="empty">No bills or pay days '+(upSun()?'next week':'in the next 7 days')+'.</p></div>',meta(upSun()?'Next week':'Next 7 days'));
+}});
+ACTS['rc-wk']=el=>{rcOff=Number(el.dataset.o)===-1?-1:0;haptic();vt(()=>renderAll(),'fade');};
+
 /* ---------- Today: a live clock, then only what matters at this time of day ---------- */
 const MOODS=[{v:1,l:'Rough',c:'var(--indigo)'},{v:2,l:'Low',c:'var(--teal)'},{v:3,l:'Okay',c:'var(--gray)'},{v:4,l:'Good',c:'var(--green)'},{v:5,l:'Great',c:'var(--orange)'}];
 function moodOf(d){const m=S.get('dr:mood:'+d,null);return (m&&m.v)?m:null;}
@@ -3262,7 +3632,9 @@ RENDER.push(function renderToday(){
   const work=key?sec('Workout','<div class="card row" data-act="go-wk" data-dow="'+dow+'" style="cursor:pointer"><span class="ic" style="--c:var(--gym)">'+IC.dumbbell+'</span><span class="rt"><b>'+esc(lbl)+'</b><small>'+(todays.length?'Logged today: '+plural(todays.length,'exercise'):(dw.swapped?'Instead of '+esc(dw.from)+'. ':'')+wkSummary(key,dow))+'</small></span><button class="pill" type="button" data-act="start-wk" data-dow="'+dow+'" style="--c:var(--gym)">'+IC.play+(todays.length?'Carry on':'Start')+'</button></div>'):'';
   const mood=sec('How was today?',moodBlock(md));
   const day=sec('Your day','<div class="ringrow">'+ringsSVG(ringsData())+'<div class="legend">'+[['Routine','var(--r1)',0],['Body','var(--r2)',1],['Mind','var(--r3)',2]].map(x=>{const v=ringsData()[x[2]];return '<div><small style="color:'+x[1]+'">'+x[0]+'</small><b>'+v[0]+'<span>/'+v[1]+'</span></b></div>';}).join('')+'</div></div>'+
-    '<div class="daily">'+DAILY.map(x=>{const on=dlDone(x,dk);return '<button type="button" class="dl'+(on?' on':'')+(POP==='d:'+x.id?' pop':'')+'" data-act="dl" data-id="'+x.id+'" style="--c:'+x.c+'" aria-pressed="'+on+'"><span class="ck'+(on?' on':'')+'">'+IC.check+'</span><b>'+x.l+'</b></button>';}).join('')+'</div>');
+    '<div class="daily">'+DAILY.map(x=>{const on=dlDone(x,dk);return '<button type="button" class="dl'+(on?' on':'')+(POP==='d:'+x.id?' pop':'')+'" data-act="dl" data-id="'+x.id+'" style="--c:'+x.c+'" aria-pressed="'+on+'"><span class="ck'+(on?' on':'')+'">'+IC.check+'</span><b>'+x.l+'</b></button>';}).join('')+'</div>'+
+    (recapTime()?'':'<a class="btn plain wklink" href="#today/week">'+IC.chart+'See your week</a>'));
+  const wdl=dayDiff(todayD(),weekRange()[3])+1;
   /* typing a to-do when the screen refreshes? keep what you typed and the keyboard up */
   const ae=document.activeElement,typing=ae&&ae.id==='todo-in'?ae.value:null;
   $('#v-today').innerHTML=
@@ -3278,9 +3650,9 @@ RENDER.push(function renderToday(){
     (showMorning?morning+todoSec():'')+
     (!showNight&&!showMorning?todoSec():'')+
     (showNight?'':work)+
-    day+greenCard()+
+    day+recapCard()+greenCard()+
     '<div class="tiles">'+
-      '<a class="tile" href="#money" style="--c:var(--money)"><small>Left this week</small><b class="'+(left<0?'down':'')+'">'+cu('t-left',left,'money')+'</b><span>of '+money(s.limit,0)+'</span></a>'+
+      '<a class="tile" href="#money" style="--c:var(--money)"><small>Left this week</small><b class="'+(left<0?'down':'')+'">'+cu('t-left',left,'money')+'</b><span>'+(left>0.004&&wdl>1?'About '+money(left/wdl,0)+' a day':'of '+money(s.limit,0))+'</span></a>'+
       '<a class="tile" href="#money/work" style="--c:var(--work)"><small>Next pay</small><b>'+(np?esc(shortWhen(np.d)):'Not set')+'</b><span>'+(np?esc(np.job):'Add jobs in Settings')+'</span></a>'+
     '</div>'+
     (owed>0.004?'<a class="card row" href="#money">'+icon('pound','var(--purple)')+'<span class="rt"><b>'+money(owed)+' to your tax pot</b><small>Move it when you can</small></span>'+IC.chev+'</a>':'');
