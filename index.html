@@ -2932,16 +2932,10 @@ RENDER.push(function renderMoney(){
     sec('Debts',debtsRow())+
     sec('This week',wk.length?'<div class="card list icons">'+wk.map(x=>{const c=cat(x.c);return '<button class="row" type="button" data-act="edit-spend" data-id="'+esc(x.id)+'">'+icon(c.id,c.c)+'<span class="rt"><b>'+esc(x.n||c.l)+'</b><small>'+esc(c.l)+', '+esc(label(parseD(x.d)))+(c.k?'':', not counted')+'</small></span><span class="rv strong num">'+money(x.a)+'</span>'+IC.chev+'</button>';}).join('')+'</div><p class="foot">Fuel doesn’t count towards your weekly limit. Tap a spend to change it.</p>':'<div class="card"><p class="empty">Nothing logged this week yet. Tap Add spend after you buy something.</p></div>',wk.length?meta(wk.length+' logged'):'')+
     sec('Spending','<div class="segc" role="group" aria-label="Range"><button type="button" data-act="stat-range" data-r="week" aria-pressed="'+(statRange==='week')+'">This week</button><button type="button" data-act="stat-range" data-r="month" aria-pressed="'+(statRange==='month')+'">'+esc(label(t,{month:'long'}))+'</button></div><div class="card">'+catBars(statRange==='week'?wk:mon)+'</div>')+
-    sec('Pay',js.length?'<div class="card pad stack"><p class="note muted">Got paid? Log it when it lands and it splits it for you, with 30% to your tax pot for self-employed pay.</p><button class="btn fill" type="button" data-act="pay-sheet">'+IC.plus+'Log a pay</button></div>':'<div class="card pad stack"><p class="note muted">Add your jobs in Settings to log pay.</p><button class="btn tinted" type="button" data-act="settings">Open Settings</button></div>')+
-    sec('Tax pot','<div class="card pad stack"><div class="inrow" style="align-items:baseline"><span class="big" style="font-size:40px;line-height:1">'+cu('m-pot',s.taxPot,'big')+'</span>'+(s.taxTarget?'<span class="rv">of '+money(s.taxTarget,0)+'</span>':'')+'</div>'+
-      (s.taxTarget?'<div class="bar"><i style="width:'+tp.toFixed(1)+'%;background:var(--purple)"></i></div>':'')+
-      (owed>0.004?'<p class="note">'+money(owed)+' still to move into the pot.</p><button class="btn tinted" type="button" data-act="tax-moved">I’ve moved it</button>':'<p class="note muted">Nothing to move right now.</p>')+
-      '</div>'+(s.taxDue?'<p class="foot">Due '+esc(label(parseD(s.taxDue),{day:'numeric',month:'long',year:'numeric'}))+'.</p>':''))+
     sec('Bills',bills.length?'<div class="card list bills">'+
       (thisM.length?(nextM.length?'<div class="mhead">Rest of '+esc(monthName(0))+'</div>':'')+thisM.map(billRow).join(''):'')+
       (nextM.length?'<div class="mhead">'+esc(monthName(1))+'</div>'+nextM.map(billRow).join(''):'')+
-      '</div><p class="foot">'+money(btotal)+' a month.</p>':'<div class="card"><p class="empty">No bills yet. Add them in Settings.</p></div>','<button class="act" type="button" data-act="settings">Edit</button>')+
-    sec('Work',workRow());
+      '</div><p class="foot">'+money(btotal)+' a month.</p>':'<div class="card"><p class="empty">No bills yet. Add them in Settings.</p></div>','<button class="act" type="button" data-act="settings">Edit</button>');
 });
 
 function renderPayOut(){
@@ -3611,10 +3605,12 @@ function tickClock(){
   $$('[data-sincebig]').forEach(el=>{el.innerHTML=sinceBig(Number(el.dataset.sincebig));});
 }
 function paydayCard(){
-  const pd=nextPays().filter(p=>dayDiff(todayD(),p.d)===0);if(!pd.length)return '';
-  const paid=pays().filter(p=>p.d===dkey()),sum=paid.reduce((a,p)=>a+(Number(p.a)||0),0);
-  return '<div class="feat payday" style="--c:var(--work)"><span class="ficon">'+IC.pound+'</span><span class="lbl">Payday</span><h2>'+esc(pd.map(p=>p.job).join(' and '))+' pays today</h2><p>'+(paid.length?'Logged '+money(sum)+' today. Nice.':'Log it once it lands and it splits it for you.')+'</p><div class="acts"><button class="btn go" type="button" data-act="pay-sheet" data-job="'+esc(pd[0].id)+'" style="--c:var(--work)">'+IC.plus+'Log pay</button></div></div>';
+  const dk=dayKey(),pd=nextPays().filter(p=>dayDiff(todayD(),p.d)===0);
+  if(!pd.length||S.get('dr:payday:'+dk,false))return '';
+  const se=pd.filter(p=>{const j=jobs().find(x=>x.id===p.id);return j&&j.se;});
+  return '<div class="feat payday" style="--c:var(--work)"><span class="ficon">'+IC.pound+'</span><span class="lbl">Payday</span><h2>'+esc(pd.map(p=>p.job).join(' and '))+(pd.length>1?' pay':' pays')+' today</h2><p>'+(se.length?'Move 30% of '+esc(se.map(p=>p.job).join(' and '))+(se.length>1?' pay':'’s pay')+' to your tax saver.':'Tax is already taken off this one.')+'</p><div class="acts"><button class="btn go" type="button" data-act="payday-done" style="--c:var(--work)">'+IC.check+'Done</button></div></div>';
 }
+ACTS['payday-done']=()=>{S.set('dr:payday:'+dayKey(),true);haptic();renderAll();};
 
 function moodBlock(md){
   return '<div class="card pad stack"><div class="mood" role="group" aria-label="How was today">'+MOODS.map(m=>'<button type="button" data-act="mood" data-v="'+m.v+'" aria-pressed="'+(!!md&&md.v===m.v)+'" style="--c:'+m.c+'"><i></i><span>'+m.l+'</span></button>').join('')+'</div>'+
@@ -3629,7 +3625,7 @@ RENDER.push(function renderToday(){
   const dow=rDate().getDay(),dw=dayWk(dow),lbl=dw.lbl,key=dw.key;
   const h=new Date().getHours();
   const greet=(h>=4&&h<12)?'Good morning':(h>=12&&h<17)?'Good afternoon':'Good evening';
-  const md=moodOf(dk),owed=taxOwed();
+  const md=moodOf(dk);
   const mdone=M_STEPS.filter(x=>mc[x.id]).length,ndone=N_STEPS.filter(x=>nc[x.id]).length;
   const showMorning=ph==='morning'&&!(mdone===M_STEPS.length&&m>toMin(t.leave));
   const showNight=ph==='evening'||ph==='late';
@@ -3663,9 +3659,8 @@ RENDER.push(function renderToday(){
     day+recapCard()+greenCard()+
     '<div class="tiles">'+
       '<a class="tile" href="#money" style="--c:var(--money)"><small>Left this week</small><b class="'+(left<0?'down':'')+'">'+cu('t-left',left,'money')+'</b><span>'+(left>0.004&&wdl>1?'About '+money(left/wdl,0)+' a day':'of '+money(s.limit,0))+'</span></a>'+
-      '<a class="tile" href="#money/work" style="--c:var(--work)"><small>Next pay</small><b>'+(np?esc(shortWhen(np.d)):'Not set')+'</b><span>'+(np?esc(np.job):'Add jobs in Settings')+'</span></a>'+
-    '</div>'+
-    (owed>0.004?'<a class="card row" href="#money">'+icon('pound','var(--purple)')+'<span class="rt"><b>'+money(owed)+' to your tax pot</b><small>Move it when you can</small></span>'+IC.chev+'</a>':'');
+      '<div class="tile" style="--c:var(--work)"><small>Next pay</small><b>'+(np?esc(shortWhen(np.d)):'Not set')+'</b><span>'+(np?esc(np.job):'Add jobs in Settings')+'</span></div>'+
+    '</div>';
   if(typing!=null){const ti=$('#todo-in');if(ti){ti.value=typing;try{ti.focus({preventScroll:true});}catch(e){}}}
   animateRings();
 });
@@ -3702,13 +3697,10 @@ function settingsBody(){
   return grp('Basics','<div class="card list">'+
       inRow('Your name','st-name',s.name,'maxlength="20" autocomplete="given-name" placeholder="Optional"')+
       inRow('Weekly limit (£)','st-limit',s.limit,'inputmode="decimal" autocomplete="off"')+
-      inRow('Tax pot now (£)','st-pot',s.taxPot,'inputmode="decimal" autocomplete="off"')+
-      inRow('Tax target (£)','st-target',s.taxTarget||'','inputmode="decimal" autocomplete="off"')+
-      '<div class="row inrow"><label for="st-due">Tax due</label><input id="st-due" type="date" class="in" style="width:auto;padding:7px 11px" value="'+esc(s.taxDue||'')+'"></div>'+
     '</div><button class="btn tinted" type="button" data-act="st-money">Save</button>','Your name is only used to say hello on the Today tab.')+
     grp('Sleep','<div class="card pad stack"><div class="inrow"><span>Sleep goal</span><span class="rv">Lights out '+t.lights+'</span></div><div class="segc" role="group" aria-label="Sleep goal">'+SLEEPS.map(m=>'<button type="button" data-act="sleep" data-m="'+m+'" aria-pressed="'+(m===t.sleep)+'">'+sleepShort(m)+'</button>').join('')+'</div></div>','Lights out is worked out from when you leave, which you set each night on the Today tab.')+
     grp('Motion','<div class="card pad"><div class="segc" role="group" aria-label="Motion"><button type="button" data-act="motion" data-v="full" aria-pressed="'+(s.motion==='full')+'">Full</button><button type="button" data-act="motion" data-v="calm" aria-pressed="'+(s.motion==='calm')+'">Reduced</button></div></div>','Full gives you the iOS-style slides and zooms, even if Reduce Motion is on for the rest of your phone. Reduced keeps it to gentle fades.')+
-    grp('Jobs',(js.length?'<div class="card list">'+js.map(j=>'<div class="row"><span class="rt"><b>'+esc(j.n)+'</b><small>'+(j.se?'Self-employed, 30% to tax pot':'Payroll, tax already taken')+'. '+esc(payRuleLabel(j.pay))+'.</small></span>'+delBtn('job-del',j.id)+'</div>').join('')+'</div>':'')+
+    grp('Jobs',(js.length?'<div class="card list">'+js.map(j=>'<div class="row"><span class="rt"><b>'+esc(j.n)+'</b><small>'+(j.se?'Self-employed, 30% to your tax saver':'Payroll, tax already taken')+'. '+esc(payRuleLabel(j.pay))+'.</small></span>'+delBtn('job-del',j.id)+'</div>').join('')+'</div>':'')+
       '<div class="card list">'+
         '<div class="row"><input id="j-name" class="in" style="background:none;padding:0" maxlength="24" placeholder="New job name" autocomplete="off" aria-label="Job name"></div>'+
         '<div class="row inrow"><span>Self-employed</span><label class="switch"><input type="checkbox" id="j-se" checked aria-label="Self-employed"><i></i></label></div>'+
@@ -3737,11 +3729,10 @@ ACTS.settings=el=>openSettings(el);
 ACTS.sleep=el=>{S.set('dr:sleep',Number(el.dataset.m));renderAll();refreshSettings();};
 ACTS.motion=el=>{saveSettings({motion:el.dataset.v==='calm'?'calm':'full'});applyMotion();renderSky(true);refreshSettings();toast(el.dataset.v==='calm'?'Reduced motion on':'Full motion on');};
 ACTS['st-money']=()=>{
-  const lim=num($('#st-limit').value),pot=num($('#st-pot').value),tg=num($('#st-target').value);
-  const due=($('#st-due').value||'').slice(0,10);
+  const lim=num($('#st-limit').value);
   const nm=(($('#st-name')||{}).value||'').trim().slice(0,20);
   if(!Number.isFinite(lim)||lim<=0){toast('Set a weekly limit above £0.');return;}
-  saveSettings({name:nm,limit:round2(lim),taxPot:Number.isFinite(pot)?round2(pot):0,taxTarget:Number.isFinite(tg)?round2(tg):0,taxDue:isoOK(due)?due:''});
+  saveSettings({name:nm,limit:round2(lim)});
   haptic();renderAll();refreshSettings();toast('Saved');
 };
 ACTS['job-add']=()=>{
