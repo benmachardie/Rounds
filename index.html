@@ -3465,7 +3465,12 @@ function recapData(off){
   const prev=rcRange(off-1),ps=pays().filter(inR),ml=mindLogs().filter(inR),gr=greens().filter(inR);
   const yo=ml.filter(x=>x.k==='yoga'),br=ml.filter(x=>x.k==='breath'),mv=el.map(x=>x.mood).filter(Boolean);
   let paid=0;const eve=dkey(addDays(r.a,-1));
-  debts().forEach(x=>{const b0=debtBalOn(x,eve),b1=debtBalOn(x,r.bk);if(b0!=null&&b1!=null&&b0>b1)paid+=b0-b1;});
+  /* from the balance before the week, or the first one saved this week if you added the debt this week */
+  debts().forEach(x=>{
+    let b0=debtBalOn(x,eve);
+    if(b0==null){const h=(Array.isArray(x.hist)?x.hist:[]).filter(e=>e&&e.d>=r.ak&&e.d<=r.bk).sort((a,b)=>a.d<b.d?-1:1);if(h.length)b0=Number(h[0].bal)||0;}
+    const b1=debtBalOn(x,r.bk);if(b0!=null&&b1!=null&&b0>b1)paid+=b0-b1;
+  });
   return {r:r,days:days,elapsed:el.length,sp:sp,spent:cspent(sp),prevSpent:cspent(spends().filter(x=>x.d>=prev.ak&&x.d<=prev.bk)),
     wdays:days.filter(x=>x.wk).length,sets:gl.reduce((a,g)=>a+(g.sets||[]).length,0),
     vol:Math.round(gl.reduce((a,g)=>a+((g.k||'w')==='w'?(g.sets||[]).reduce((b,s)=>b+(Number(s.w)||0)*(Number(s.r)||0),0):0),0)),
