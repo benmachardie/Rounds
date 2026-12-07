@@ -83,5 +83,5 @@ ACTS['dy-del']=el=>{
 /* the Today page's evening nudge */
 function diaryCard(){
   const dk=dayKey(),e=diaryGet(dk),mo=moodFor(dk);
-  return sec('Diary','<a class="card row" href="#diary">'+icon('book','var(--purple)')+'<span class="rt"><b>'+(e?'Today’s diary':'Write today’s diary')+'</b><small>'+esc(e?firstWords(e.t,80):(mo?'Feeling '+mo.l.toLowerCase()+'. Add a few words?':'How was today?'))+'</small></span>'+IC.chev+'</a>');
+  return sec('Diary','<a class="card row" href="#diary">'+icon('book','var(--diary)')+'<span class="rt"><b>'+(e?'Today’s diary':'Write today’s diary')+'</b><small>'+esc(e?firstWords(e.t,80):(mo?'Feeling '+mo.l.toLowerCase()+'. Add a few words?':'How was today?'))+'</small></span>'+IC.chev+'</a>');
 }

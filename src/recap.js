@@ -73,7 +73,7 @@ PAGES.push({re:/^today\/week$/,title:()=>'Your Week',parent:'today',render:()=>{
   const day=(x,inner)=>'<span'+(x.now?' class="now"':'')+'>'+(x.fut?'':inner)+'</span>';
   const up=comingUp(),bills=up.filter(x=>x.bill).reduce((a,x)=>a+x.a,0);
   const extra=[
-    R.payN?['Pay in',plural(R.payN,'pay'),money(R.pay)]:null,
+    R.payN?['Money in',plural(R.payN,'payment'),money(R.pay)]:null,
     R.tax>0.004?['Set aside for tax','30% of self-employed pay',money(R.tax)]:null,
     R.paid>0.004?['Debts paid down','From the balances you saved',money(R.paid)]:null
   ].filter(Boolean);
@@ -103,7 +103,7 @@ PAGES.push({re:/^today\/week$/,title:()=>'Your Week',parent:'today',render:()=>{
       R.bests.length?meta(plural(R.bests.length,'new best'),true):'')+
     sec('Yoga and diary','<div class="card list icons">'+
       '<div class="row">'+icon('yoga','var(--yoga)')+'<span class="rt"><b>Yoga and stretching</b><small>'+(R.yoga.n?R.yoga.m+' min in total':'None this week')+'</small></span><span class="rv strong num">'+R.yoga.n+'</span></div>'+
-      '<div class="row">'+icon('book','var(--purple)')+'<span class="rt"><b>Diary</b><small>'+(R.diary?'Days you wrote something':'Nothing written this week')+'</small></span><span class="rv strong num">'+R.diary+'</span></div>'+
+      '<div class="row">'+icon('book','var(--diary)')+'<span class="rt"><b>Diary</b><small>'+(R.diary?'Days you wrote something':'Nothing written this week')+'</small></span><span class="rv strong num">'+R.diary+'</span></div>'+
       '<div class="row">'+icon('face','var(--r3)')+'<span class="rt"><b>Check-ins</b><small>'+(R.mood?'Mostly '+esc(R.mood.l):'None this week')+'</small></span><span class="rv strong num">'+(R.mood?R.mood.n:0)+'</span></div>'+
     '</div>')+
     sec('Coming up',up.length?'<div class="card list bills up">'+up.map(x=>'<div class="row"><span class="dayb"><b>'+x.d.getDate()+'</b><small>'+esc(DOW[x.d.getDay()])+'</small></span><span class="rt"><b>'+esc(x.n)+'</b><small>'+(x.pay?'Pay day':'Bill')+({Today:', today',Tomorrow:', tomorrow'}[whenLabel(x.d)]||'')+'</small></span>'+(x.bill?'<span class="rv num">'+money(x.a)+'</span>':'')+'</div>').join('')+'</div>'+

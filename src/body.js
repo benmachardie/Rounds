@@ -25,35 +25,48 @@ const MUS={
 /* what each exercise works: [pattern, main muscles, helpers]. First match wins, so the specific ones go first. */
 const MUSC=[
   [/neck/,['neck'],[]],
-  [/reverse pec|rear delt|face pull|reverse cable fly|high cable row/,['reardelts','upperback'],['traps']],
-  [/hyperext|back extension/,['lowerback','glutes'],['hamstrings']],
-  [/glute bridge/,['glutes'],['hamstrings']],
+  [/reverse pec|rear delt|face pull|reverse (cable |dumbbell )?fl(y|ies)|high cable row/,['reardelts','upperback'],['traps']],
+  [/hyperext|back extension|good ?morning/,['lowerback','glutes'],['hamstrings']],
+  [/glute bridge|hip thrust|glute kickback|cable kickback|donkey kick|abduct/,['glutes'],['hamstrings']],
+  [/swing/,['glutes','hamstrings'],['lowerback','forearms']],
   [/deadlift|rack pull/,['glutes','hamstrings','lowerback'],['quads','traps','forearms','lats','upperback']],
-  [/hamstring curl|leg curl/,['hamstrings'],['calves']],
+  [/hamstring curl|leg curl|nordic/,['hamstrings'],['calves']],
   [/wrist/,['forearms'],[]],
   [/hammer curl|reverse curl/,['forearms','biceps'],[]],
   [/curl/,['biceps'],['forearms']],
-  [/leg extension|single-leg extension/,['quads'],[]],
-  [/pushdown|skull|overhead.*extension|close-grip|tricep/,['triceps'],['chest']],
+  [/leg extension|single-leg extension|wall sit/,['quads'],[]],
+  [/pushdown|push-down|skull|overhead.*extension|close.?grip|tricep|kickback|french press|jm press/,['triceps'],['chest']],
   [/calf/,['calves'],[]],
-  [/lunge|split squat|step-up/,['quads','glutes'],['adductors','hamstrings']],
+  [/skipping|jump rope/,['calves'],['quads']],
+  [/adductor|inner thigh|copenhagen/,['adductors'],[]],
+  [/lunge|split squat|step.?up/,['quads','glutes'],['adductors','hamstrings']],
   [/zercher/,['quads','glutes'],['adductors','upperback','abs','biceps']],
+  [/box jump|jump squat/,['quads','glutes'],['calves']],
   [/squat|leg press|pistol|hack/,['quads','glutes'],['adductors','lowerback']],
   [/front lever|hollow/,['abs','lats'],['serratus']],
-  [/pulldown|pull-?up|chin-?up|pullover/,['lats'],['biceps','upperback','serratus']],
+  [/\brun|\bjog|sprint|treadmill|incline walk/,['quads','calves'],['hamstrings','glutes']],
+  [/pulldown|pull.?up|chin.?up|pullover/,['lats'],['biceps','upperback','serratus']],
+  [/upright row/,['traps','sidedelts'],['biceps']],
   [/shrug/,['traps'],['forearms']],
+  [/rower|rowing machine|\berg\b|^rowing$/,['lats','quads'],['upperback','glutes','hamstrings','biceps']],
   [/row/,['upperback','lats'],['reardelts','biceps']],
   [/pallof|woodchop|side plank|oblique|twist/,['obliques'],['abs']],
+  [/leg raise|knee raise|toes.to.bar|crunch|sit.?up|ab wheel|rollout|\bv.?ups?\b/,['abs'],['obliques']],
   [/incline/,['upperchest'],['frontdelts','triceps']],
   [/dip/,['chest','triceps'],['frontdelts']],
-  [/push-?up/,['chest','triceps'],['frontdelts','serratus']],
-  [/bench|chest press|decline|fly|pec deck|crossover/,['chest'],['frontdelts','triceps']],
+  [/push.?up|press.?up|burpee/,['chest','triceps'],['frontdelts','serratus']],
+  [/bench|chest press|decline|fly|flies|pec deck|crossover|flat/,['chest'],['frontdelts','triceps']],
   [/handstand|pike|overhead hold/,['frontdelts','sidedelts'],['triceps','traps','serratus']],
-  [/shoulder press|overhead press|military|arnold|dumbbell press/,['frontdelts','sidedelts'],['triceps','traps']],
+  [/shoulder press|overhead press|military|arnold|dumbbell press|push press/,['frontdelts','sidedelts'],['triceps','traps']],
+  [/front raise/,['frontdelts'],['sidedelts']],
   [/raise/,['sidedelts'],['traps']],
   [/bird dog/,['lowerback','glutes'],['abs']],
-  [/dead bug|crunch|sit-?up|plank|ab wheel|knee raise/,['abs'],['obliques']],
-  [/carry/,['forearms','obliques'],['traps']]
+  [/dead bug|plank/,['abs'],['obliques']],
+  [/carry|farmer/,['forearms','obliques'],['traps']],
+  [/bike|cycl|spin/,['quads'],['glutes','calves','hamstrings']],
+  [/stair|step machine/,['quads','glutes'],['calves']],
+  [/swim/,['lats','frontdelts'],['triceps','abs']],
+  [/walk|hike/,['calves'],['quads','glutes']]
 ];
 const KEYMUS={back:['lats','upperback'],chest:['chest'],shoulders:['frontdelts','sidedelts'],core:['abs','obliques','lowerback'],arms:['biceps','triceps'],legs:['quads','glutes','hamstrings'],skill:['abs','frontdelts']};
 function musclesFor(name,wk){const n=lc(name);for(let i=0;i<MUSC.length;i++)if(MUSC[i][0].test(n))return {p:MUSC[i][1],s:MUSC[i][2]};return {p:KEYMUS[wk]||[],s:[]};}
@@ -155,18 +168,19 @@ function bodyPaths(){
 let mGid=0;
 function bodySVG(side,md,opt){
   opt=opt||{};
-  const B=bodyPaths(),id='mh'+(++mGid);
-  let s='<svg class="body'+(opt.sel?' picked':'')+'" viewBox="0 0 200 400" data-act="mus-near" data-side="'+side+'" role="img" aria-label="'+(side==='front'?'Front':'Back')+' muscles"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF2E88"/><stop offset="1" stop-color="#FF9A3D"/></linearGradient><linearGradient id="'+id+'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2A36"/><stop offset="1" stop-color="#17171E"/></linearGradient></defs>';
-  s+='<g class="mbase" style="fill:url(#'+id+'b)">'+B.base.map(d=>'<path d="'+d+'"/>').join('')+'</g>';
+  const B=bodyPaths();
+  const tap=opt.mark?'':' data-act="mus-near" data-side="'+side+'"';
+  let s='<svg class="body'+(opt.sel?' picked':'')+'" viewBox="0 0 200 400"'+tap+' role="img" aria-label="'+(side==='front'?'Front':'Back')+' muscles">';
+  s+='<g class="mbase">'+B.base.map(d=>'<path d="'+d+'"/>').join('')+'</g>';
   if(side==='front')s+='<g class="mbase2">'+B.shin.map(d=>'<path d="'+d+'"/>').join('')+'</g>';
   B[side].forEach(x=>{
-    const h=heatOf(md[x.m]),on=opt.sel?(x.m===opt.sel?' on':' dim'):'';
-    s+='<path class="mus '+h+on+'" data-act="mus" data-m="'+x.m+'" d="'+x.d+'"'+(h==='hot'&&!opt.sel?' style="fill:url(#'+id+')"':'')+'><title>'+MUS[x.m].n+'</title></path>';
+    const h=opt.mark?(opt.mark[x.m]||'off'):heatOf(md[x.m]),on=opt.sel?(x.m===opt.sel?' on':' dim'):'';
+    s+='<path class="mus '+h+on+'"'+(opt.mark?'':' data-act="mus" data-m="'+x.m+'"')+' d="'+x.d+'"><title>'+MUS[x.m].n+'</title></path>';
   });
   return s+'</svg>';
 }
 function musSide(m){if(MUS[m]&&MUS[m].side)return MUS[m].side;return bodyPaths().front.some(x=>x.m===m)?'front':'back';}
-const MKEY='<div class="mkey"><span><i style="background:linear-gradient(#FF2E88,#FF9A3D)"></i>Last 2 days</span><span><i style="background:#FF8A3D"></i>3 days</span><span><i style="background:#6A4BD0"></i>This week</span><span><i style="background:#3A3A48"></i>Rested</span></div>';
+const MKEY='<div class="mkey"><span><i class="k-hot"></i>Last 2 days</span><span><i class="k-warm"></i>3 days</span><span><i class="k-cool"></i>This week</span><span><i class="k-rest"></i>Rested</span></div>';
 function muscleSec(){
   const md=muscleDays(),sets=muscleSets(7),keys=Object.keys(MUS);
   const fresh=keys.filter(m=>{const h=heatOf(md[m]);return h==='hot'||h==='warm';});
@@ -213,7 +227,7 @@ let BJ={t:'gi',min:60};
 function bjjSec(){
   const a=bjjLogs().slice().sort((x,y)=>x.d<y.d?1:-1),td=todayD(),ms=dkey(new Date(td.getFullYear(),td.getMonth(),1));
   const mon=a.filter(x=>x.d>=ms),mins=mon.reduce((s,x)=>s+(Number(x.min)||0),0),l=a[0];
-  return sec('BJJ','<div class="card pad stack"><div class="inrow"><span class="rt"><b>'+plural(mon.length,'session')+' this month</b><small>'+(mins?(Math.round(mins/6)/10)+(Math.round(mins/6)===10?' hour':' hours')+' on the mat':'Time on the mat shows up here')+(l?'. Last: '+esc(label(parseD(l.d)))+', '+esc((BJJT.find(x=>x[0]===l.t)||['',''])[1]):'')+'</small></span>'+icon('belt','var(--r3b)')+'</div>'+
+  return sec('BJJ','<div class="card pad stack"><div class="inrow"><span class="rt"><b>'+plural(mon.length,'session')+' this month</b><small>'+(mins?(Math.round(mins/6)/10)+(Math.round(mins/6)===10?' hour':' hours')+' on the mat':'Time on the mat shows up here')+(l?'. Last: '+esc(label(parseD(l.d)))+', '+esc((BJJT.find(x=>x[0]===l.t)||['',''])[1]):'')+'</small></span>'+icon('belt','var(--blue)')+'</div>'+
     '<button class="btn fill" type="button" data-act="bjj-log">'+IC.plus+'Log a session</button></div>');
 }
 ACTS['bjj-log']=el=>{

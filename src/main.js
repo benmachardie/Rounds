@@ -230,7 +230,6 @@ document.addEventListener('input',e=>{
     $$('[data-live="lights"]').forEach(n=>{n.textContent=t.lights;});
     $$('[data-live="wake"]').forEach(n=>{n.textContent=t.wake;});
   }
-  else if(id==='pay-amt'){fitAmt(e.target);renderPayOut();}
   else if(id==='sp-amt')fitAmt(e.target);
 });
 document.addEventListener('change',e=>{
@@ -306,7 +305,6 @@ function migrate(force){
 })();
 migrate(false);
 applyMotion();
-renderSky(true);
 renderAll();
 go(location.hash.slice(1)||'today','none');
 setInterval(tickClock,1000);

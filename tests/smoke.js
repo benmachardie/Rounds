@@ -25,9 +25,24 @@ const SEED = {
   ],
   'dr:todo': [{ id: 't1', t: 'Book a haircut', d: '2026-12-07', o: 1 }, { id: 't2', t: 'Return parcel', d: '2026-12-07', o: 2, done: '2026-12-07', at: 1 }],
   'dr:diary:2026-12-06': { t: 'Quiet day. Gym in the morning, film in the evening.', at: 1 },
-  'dr:mood:2026-12-06': { v: 4, note: '' }
+  'dr:mood:2026-12-06': { v: 4, note: '' },
+  'dr:pays': [
+    { id: 'p1', d: '2026-09-26', a: 1100, src: 'Wages', t: 1 }, { id: 'p2', d: '2026-10-24', a: 1150, src: 'Wages', t: 2 },
+    { id: 'p3', d: '2026-11-28', a: 1200, src: 'Wages', t: 3 }, { id: 'p4', d: '2026-12-05', a: 1240, src: 'Wages', t: 4 }
+  ],
+  'dr:bills': [{ d: 1, n: 'Phone', a: 25 }, { d: 15, n: 'Gym', a: 30 }, { d: 20, n: 'Car insurance', a: 90 }],
+  'dr:proj': { save: 400 },
+  'dr:gym': [
+    { id: 'g0', d: '2026-11-29', ex: 'Deadlift', k: 'w', sets: [{ w: 135, r: 5 }], t: 1 },
+    { id: 'g1', d: '2026-12-05', ex: 'Bench press', k: 'w', sets: [{ w: 80, r: 6 }, { w: 60, r: 10, dr: true }], t: 2 },
+    { id: 'g2', d: '2026-12-06', ex: 'Deadlift', k: 'w', sets: [{ w: 140, r: 5 }, { w: 140, r: 5 }], t: 3 }
+  ],
+  'dr:say': 'Deadlift 155 x 5, 3 sets\nLat pulldown 60 x 8, drop 45 x 10\nPull-ups 12, 10, 8\nHyperextension hold 75 sec'
 };
-const ROUTES = ['#today', '#money', '#money/debts', '#gym', '#yoga', '#diary', '#diary/2026-12-06', '#today/week'];
+// past months of spending, so the 12-month line has something to go on
+['2026-09', '2026-10', '2026-11'].forEach((m, i) => SEED['dr:spends'].push(
+  { id: 'o' + i + 'a', d: m + '-08', a: 160 + i * 10, c: 'food', n: 'Food shop', t: 10 + i }, { id: 'o' + i + 'b', d: m + '-18', a: 70, c: 'takeaway', n: 'Takeaway', t: 20 + i }));
+const ROUTES = ['#today', '#money', '#money/debts', '#money/all', '#money/learn', '#gym', '#gym/say', '#yoga', '#diary', '#diary/2026-12-06', '#today/week'];
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
@@ -50,6 +65,48 @@ const ROUTES = ['#today', '#money', '#money/debts', '#gym', '#yoga', '#diary', '
     await p.screenshot({ path: path.join(OUT, name + '.png') });
     console.log('ok', r);
   }
+  const fail = m => errs.push('check: ' + m);
+  // the clock ticks over a minute, so anything the live clock calls runs at least once
+  await p.goto(U + '#today'); await p.waitForTimeout(500);
+  const before = await p.$eval('.clockbig', e => e.textContent);
+  try { await p.clock.runFor(61000); } catch (e) { fail('clock tick threw: ' + e.message.split('\n')[0]); }
+  await p.waitForTimeout(300);
+  if ((await p.$eval('.clockbig', e => e.textContent)) === before) fail('clock did not tick');
+  const ls = k => p.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), k);
+  // describe a workout: the seeded note reads as 4 exercises, saves, and lands back on Gym
+  await p.goto(U + '#gym/say'); await p.waitForTimeout(700);
+  const rows = await p.$$eval('#say-out .say-row', r => r.map(x => x.querySelector('b').textContent));
+  if (rows.join('|') !== 'Deadlift|Lat pulldown, wide grip|Pull-ups|Hyperextension hold') fail('say rows: ' + rows.join('|'));
+  const warn = await p.$$eval('#say-out .say-n.warn', r => r.map(x => x.textContent).join(' '));
+  if (!/Up 15 kg/.test(warn)) fail('no-ego warning missing: ' + warn);
+  await p.fill('#say-in', 'Bench 82.5 x 8\nBJJ 60 min'); await p.waitForTimeout(500);
+  await p.screenshot({ path: path.join(OUT, 'gym-say-typed.png') });
+  await p.click('[data-act="say-save"]'); await p.waitForTimeout(900);
+  const g = await ls('dr:gym'), bj = await ls('dr:bjj');
+  if (!g || g.length !== 4 || g[3].ex !== 'Bench press' || g[3].sets[0].w !== 82.5) fail('say save: ' + JSON.stringify(g && g[3]));
+  if (!bj || bj.length !== 1 || bj[0].min !== 60) fail('say bjj: ' + JSON.stringify(bj));
+  if (!(await p.evaluate(() => location.hash)).startsWith('#gym')) fail('say did not go back to Gym');
+  await p.screenshot({ path: path.join(OUT, 'gym-after-save.png') });
+  // money in: the sheet adds to this month
+  await p.goto(U + '#money'); await p.waitForTimeout(700);
+  await p.click('.mh [data-act="in-add"]'); await p.waitForTimeout(700);
+  await p.fill('#in-amt', '50'); await p.fill('#in-src', 'Sold a jacket');
+  await p.screenshot({ path: path.join(OUT, 'money-in.png') });
+  await p.click('#sheet-r [data-act="in-save"]'); await p.waitForTimeout(800);
+  const pays = await ls('dr:pays');
+  if (!pays || pays.length !== 5 || pays[4].src !== 'Sold a jacket') fail('money in save: ' + JSON.stringify(pays && pays[4]));
+  // the 12-month line: 400 saved now, plus what's left each month
+  const end = await p.$eval('.pj-top .big', e => e.textContent);
+  if (!/^£[\d,]+$/.test(end)) fail('projection end: ' + end);
+  await p.click('[data-act="proj-edit"]'); await p.waitForTimeout(700);
+  await p.screenshot({ path: path.join(OUT, 'money-proj-edit.png') });
+  await p.click('#sheet-l [data-act="sheet-close"]'); await p.waitForTimeout(600);
+  // learn: a lesson opens in a sheet
+  await p.goto(U + '#money/learn'); await p.waitForTimeout(700);
+  await p.click('[data-act="lesson"][data-i="0"]'); await p.waitForTimeout(800);
+  if ((await p.$eval('#sheet-t', e => e.textContent)) !== 'Where your money goes') fail('lesson title');
+  await p.screenshot({ path: path.join(OUT, 'learn-lesson.png') });
+  console.log('ok interactions');
   await browser.close(); srv.close();
   if (errs.length) { console.error('ERRORS\n' + errs.join('\n')); process.exit(1); }
   console.log('no console errors; screenshots in tests/out/');

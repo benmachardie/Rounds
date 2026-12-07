@@ -11,8 +11,8 @@ SRC = os.path.join(ROOT, 'src')
 read = lambda n: open(os.path.join(SRC, n), encoding='utf-8').read()
 
 # joined in this order inside one function, so later modules can use earlier ones
-MODULES = ['core.js', 'sky.js', 'routines.js', 'yoga.js', 'stretch.js', 'gym.js', 'body.js', 'money.js', 'debts.js',
-           'work.js', 'todo.js', 'recap.js', 'diary.js', 'today.js', 'settings.js', 'main.js']
+MODULES = ['core.js', 'routines.js', 'yoga.js', 'stretch.js', 'gym.js', 'body.js', 'say.js', 'money.js', 'debts.js',
+           'learn.js', 'work.js', 'todo.js', 'recap.js', 'diary.js', 'today.js', 'settings.js', 'main.js']
 
 css = read('style.css')
 markup = read('markup.html')

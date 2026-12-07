@@ -11,7 +11,7 @@ function shiftForm(){
       '<div class="row inrow"><label for="s-date">Date</label><input type="date" id="s-date" class="in" style="width:auto;padding:7px 11px" value="'+dkey()+'"></div>'+
       '<div class="row"><input id="s-det" class="in" style="background:none;padding:0" placeholder="Shift, like AM, PM or 8h" maxlength="20" autocomplete="off" aria-label="Shift"></div>'+
       '<div class="row"><input id="s-mi" class="in" style="background:none;padding:0" inputmode="decimal" placeholder="Business miles" autocomplete="off" aria-label="Business miles"></div>'+
-      '<div class="row"><input id="s-pl" class="in" style="background:none;padding:0" placeholder="Where, like Romford depot" maxlength="40" autocomplete="off" aria-label="Where"></div>'+
+      '<div class="row"><input id="s-pl" class="in" style="background:none;padding:0" placeholder="Where, like the depot" maxlength="40" autocomplete="off" aria-label="Where"></div>'+
     '</div>'+
     '<p class="foot">Business miles are trips to different sites. Your usual drive to your regular workplace doesn’t count.</p>';
 }

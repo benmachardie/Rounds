@@ -24,7 +24,6 @@ function tickClock(){
   lastPhase=ph;lastDay=dk;
   if(changed&&sheet.hidden&&!coverOpen()){renderAll();return;}
   const h=$('#hero');if(h)h.innerHTML=heroInner();
-  renderSky();
 }
 function paydayCard(){
   const dk=dayKey(),pd=nextPays().filter(p=>dayDiff(todayD(),p.d)===0);
@@ -54,8 +53,8 @@ RENDER.push(function renderToday(){
     '<div class="lt"><span class="date">'+esc(label(new Date(),{weekday:'long',day:'numeric',month:'long'}))+'</span><h1 class="greet">'+greet+(s.name?', '+esc(s.name):'')+'</h1></div>'+
     '<div class="hero" id="hero">'+heroInner()+'</div>'+paydayCard()+
     '<div class="qas two">'+
-      '<button class="qa" type="button" data-act="add-spend">'+icon('pound','var(--money)')+'Add spend</button>'+
-      '<a class="qa" href="#diary">'+icon('book','var(--purple)')+'Diary</a>'+
+      '<button class="qa" type="button" data-act="add-spend">'+icon('pound','var(--money)')+'Money out</button>'+
+      '<a class="qa" href="#diary">'+icon('book','var(--diary)')+'Diary</a>'+
     '</div>'+
     (showNight?night+todoSec()+diaryCard():'')+
     (showMorning?morning+todoSec():'')+

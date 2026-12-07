@@ -24,21 +24,21 @@ function settingsBody(){
         inRow('Day of month','b-day','','inputmode="numeric" placeholder="1 to 31" autocomplete="off"')+
         inRow('Amount (£)','b-amt','','inputmode="decimal" placeholder="0.00" autocomplete="off"')+
       '</div><button class="btn tinted" type="button" data-act="bill-add">Add Bill</button>')+
-    grp('Gym split','<div class="card list">'+[1,2,3,4,5,6,0].map(d=>'<div class="row"><span class="day">'+DOW[d]+'</span><input id="split-'+d+'" class="in" style="background:none;padding:0" maxlength="30" value="'+esc(s.split[d]||'')+'" autocomplete="off" aria-label="'+DOWL[d]+' session"></div>').join('')+'</div><button class="btn tinted" type="button" data-act="split-save">Save Split</button>','The workout for each day comes from the name: back, chest, shoulders, core, arms, legs or skill. Type Rest for a day off.')+
+    grp('Gym split','<div class="card list">'+[1,2,3,4,5,6,0].map(d=>'<div class="row"><span class="day">'+DOW[d]+'</span><input id="split-'+d+'" class="in" style="background:none;padding:0" maxlength="30" value="'+esc(s.split[d]||'')+'" autocomplete="off" aria-label="'+DOWL[d]+' session"></div>').join('')+'</div><button class="btn tinted" type="button" data-act="split-save">Save split</button>','The workout for each day comes from the name: back, chest, shoulders, core, arms, legs or skill. Type Rest for a day off.')+
     grp('Sound','<div class="card list"><div class="row inrow"><span>Beeps during timers</span><label class="switch"><input type="checkbox" id="st-sound" '+(soundOn?'checked':'')+' aria-label="Beeps"><i></i></label></div></div>','Beeps need your ringer on.')+
     grp('Backup','<div class="card list">'+
-        '<button class="row" type="button" data-act="backup" style="color:var(--tint)">Back Up Now</button>'+
-        '<label class="row filebtn" style="color:var(--tint);cursor:pointer">Restore from a File<input type="file" id="restore-file" accept=".json,application/json,text/plain"></label>'+
+        '<button class="row" type="button" data-act="backup" style="color:var(--tint)">Back up now</button>'+
+        '<label class="row filebtn" style="color:var(--tint);cursor:pointer">Restore from a file<input type="file" id="restore-file" accept=".json,application/json,text/plain"></label>'+
       '</div>'+
       '<details class="card pad"><summary style="cursor:pointer;color:var(--tint)">Paste a backup instead</summary><div class="stack" style="margin-top:12px"><textarea id="restore-text" class="in" rows="4" placeholder="Paste your backup here"></textarea><button class="btn tinted" type="button" data-act="restore-paste">Restore</button></div></details>'+
       '<p class="foot" id="bk-msg" role="status">Everything is saved on this phone only.'+(lastB?' Last backup: '+esc(label(parseD(lastB),{day:'numeric',month:'long'}))+'.':' Back up now and then.')+'</p>')+
-    '<div class="sec" id="reset-zone"><div class="card list"><button class="row" type="button" data-act="reset-ask" style="color:var(--red);justify-content:center">Delete All Data</button></div></div>';
+    '<div class="sec" id="reset-zone"><div class="card list"><button class="row" type="button" data-act="reset-ask" style="color:var(--red);justify-content:center">Delete all data</button></div></div>';
 }
 function openSettings(src){openSheet({title:'Settings',done:true,body:settingsBody()},src);}
 function refreshSettings(){const b=$('#sheet-b');if(!b||sheet.hidden)return;const y=b.scrollTop;b.innerHTML=settingsBody();b.scrollTop=y;}
 ACTS.settings=el=>openSettings(el);
 ACTS.sleep=el=>{S.set('dr:sleep',Number(el.dataset.m));renderAll();refreshSettings();};
-ACTS.motion=el=>{saveSettings({motion:el.dataset.v==='calm'?'calm':'full'});applyMotion();renderSky(true);refreshSettings();toast(el.dataset.v==='calm'?'Reduced motion on':'Full motion on');};
+ACTS.motion=el=>{saveSettings({motion:el.dataset.v==='calm'?'calm':'full'});applyMotion();refreshSettings();toast(el.dataset.v==='calm'?'Reduced motion on':'Full motion on');};
 ACTS['st-money']=()=>{
   const lim=num($('#st-limit').value);
   const nm=(($('#st-name')||{}).value||'').trim().slice(0,20);
@@ -109,7 +109,7 @@ function importText(txt){
 function afterRestore(err){
   const m=$('#bk-msg');if(err){if(m)m.textContent=err;return;}
   soundOn=S.get('dr:sound',true)!==false;
-  migrate(true);applyMotion();renderSky(true);
+  migrate(true);applyMotion();
   sheetSrc=null;closeSheet();haptic();renderAll();toast('Restored');
 }
 ACTS['restore-paste']=()=>afterRestore(importText((($('#restore-text')||{}).value)||''));

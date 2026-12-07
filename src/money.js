@@ -1,4 +1,4 @@
-/* ---------- Money ---------- */
+/* ---------- Money: what came in, what went out, what's left, and where it's heading ---------- */
 const CATS=[
   {id:'food',l:'Food',c:'var(--orange)',k:1},
   {id:'takeaway',l:'Takeaway',c:'var(--pink)',k:1},
@@ -9,9 +9,7 @@ const CATS=[
 ];
 const cat=id=>CATS.find(c=>c.id===id)||CATS[4];
 const counts=id=>!!cat(id).k;
-const SPLIT_P=[['Bills',35],['Spending',30],['Buffer',20],['Fuel',10],['Kit',5]];
-const SPLIT_C=['var(--tint)','var(--green)','var(--teal)','var(--yellow)','var(--orange)'];
-let spCat='food',payJob=null,statRange='week';
+let spCat='food',statRange='month';
 
 /* gen 7: the Green section is gone. Its log is deleted, and old Green spends become Other so the weekly totals stay right */
 (function(){try{
@@ -21,25 +19,17 @@ let spCat='food',payJob=null,statRange='week';
   S.set('dr:gen7',true);
 }catch(e){}})();
 function spends(){return list('dr:spends');}
+function pays(){return list('dr:pays');}
 function weekRange(){const a=weekStartD();return [dkey(a),dkey(addDays(a,6)),a,addDays(a,6)];}
 function weekSpends(){const r=weekRange();return spends().filter(s=>s.d>=r[0]&&s.d<=r[1]);}
 function weekSpent(){return weekSpends().filter(s=>counts(s.c)).reduce((t,s)=>t+(Number(s.a)||0),0);}
-function pays(){return list('dr:pays');}
-function taxOwed(){return pays().filter(p=>!p.moved).reduce((t,p)=>t+(Number(p.tax)||0),0);}
-function splitFor(amt,se){const tax=se?round2(amt*0.3):0;const rest=amt-tax;return {tax:tax,rows:SPLIT_P.map(p=>[p[0]+' ('+p[1]+'%)',round2(rest*p[1]/100)])};}
 const bySort=(a,b)=>a.d===b.d?(b.t||0)-(a.t||0):(a.d<b.d?1:-1);
+const cspent=arr=>arr.filter(x=>counts(x.c)).reduce((t,x)=>t+(Number(x.a)||0),0);
 function catBars(arr){
   const rows=CATS.map(c=>{const r=arr.filter(x=>x.c===c.id);return {c:c,n:r.length,a:r.reduce((t,x)=>t+(Number(x.a)||0),0)};}).filter(r=>r.n).sort((a,b)=>b.a-a.a);
   if(!rows.length)return '<p class="empty">Nothing logged yet.</p>';
   const max=Math.max.apply(null,rows.map(r=>r.a).concat([1]));
   return '<ul class="cats">'+rows.map(r=>'<li>'+icon(r.c.id,r.c.c)+'<span>'+esc(r.c.l)+' <small>'+r.n+' time'+(r.n===1?'':'s')+(r.c.k?'':', not counted')+'</small></span><span class="rv strong num">'+money(r.a)+'</span><span class="cb"><i style="width:'+(r.a/max*100).toFixed(1)+'%;background:'+r.c.c+'"></i></span></li>').join('')+'</ul>';
-}
-
-/* the month tracker: what you can spend a day, each day against an even share of the limit, and the month's pace */
-const cspent=arr=>arr.filter(x=>counts(x.c)).reduce((t,x)=>t+(Number(x.a)||0),0);
-function weekDays(){
-  const wr=weekRange(),tk=dkey(todayD()),sp=spends();
-  return Array.from({length:7},(_,i)=>{const d=addDays(wr[2],i),k=dkey(d);return {d:d,k:k,a:cspent(sp.filter(x=>x.d===k)),now:k===tk,fut:k>tk};});
 }
 function perDayLine(left){
   const n=dayDiff(todayD(),weekRange()[3])+1;
@@ -47,108 +37,134 @@ function perDayLine(left){
   if(n<=1)return 'Last day of the week';
   return 'About '+money(left/n,0)+' a day for '+n+' days';
 }
-function dayBars(days,limit){
-  const per=limit/7,max=Math.max(per*1.5,Math.max.apply(null,days.map(x=>x.a))*1.22)||1;
-  return '<div class="dbars" role="img" aria-label="'+esc(days.map(x=>DOWL[x.d.getDay()]+' '+money(x.a)).join(', '))+'">'+
-    '<div class="dplot"><b class="dline" style="bottom:'+(per/max*100).toFixed(1)+'%"></b>'+
-    days.map(x=>'<div class="'+[x.now?'now':'',x.fut?'fut':'',x.a>per+0.004?'over':''].join(' ').trim()+'">'+(x.a>0?'<i style="height:'+Math.max(4,x.a/max*100).toFixed(1)+'%"><em>'+money(x.a,0)+'</em></i>':'<i class="z"></i>')+'</div>').join('')+'</div>'+
-    '<div class="dlbl">'+days.map(x=>'<span'+(x.now?' class="now"':'')+'>'+DOW[x.d.getDay()].slice(0,1)+'</span>').join('')+'</div></div>';
+
+/* a month's money: everything in, every spend (fuel too) and every bill */
+function monthTotals(y,m){
+  const a=dkey(new Date(y,m,1)),b=dkey(new Date(y,m+1,0));
+  const ins=pays().filter(p=>p.d>=a&&p.d<=b),sp=spends().filter(x=>x.d>=a&&x.d<=b);
+  return {inn:ins.reduce((s,p)=>s+(Number(p.a)||0),0),n:ins.length,sp:sp.reduce((s,x)=>s+(Number(x.a)||0),0)};
 }
-function monthPace(){
-  const s=settings(),t=todayD(),y=t.getFullYear(),m=t.getMonth(),dim=new Date(y,m+1,0).getDate(),day=t.getDate();
-  const mk=dkey(t).slice(0,7),arr=spends().filter(x=>String(x.d).slice(0,7)===mk);
-  const byCat=id=>{const r=arr.filter(x=>x.c===id);return {n:r.length,a:r.reduce((a,x)=>a+(Number(x.a)||0),0)};};
-  const busy=new Set(arr.filter(x=>counts(x.c)).map(x=>x.d));
-  let free=0;for(let i=1;i<day;i++)if(!busy.has(dkey(new Date(y,m,i))))free++;
-  return {name:label(t,{month:'long'}),dim:dim,day:day,spent:cspent(arr),budget:s.limit*dim/7,pace:s.limit*day/7,food:byCat('food'),take:byCat('takeaway'),free:free};
+function billsTotal(){return list('dr:bills').reduce((s,b)=>s+(Number(b.a)||0),0);}
+function moneyMonth(){
+  const t=todayD(),mt=monthTotals(t.getFullYear(),t.getMonth()),bt=billsTotal();
+  return {name:label(t,{month:'long'}),inn:mt.inn,n:mt.n,sp:mt.sp,bills:bt,out:mt.sp+bt,left:mt.inn-mt.sp-bt};
 }
-function monthSec(){
-  const p=monthPace(),diff=p.spent-p.pace,pct=v=>Math.min(100,Math.max(0,v/(p.budget||1)*100)).toFixed(1);
-  return sec(esc(p.name),
-    '<div class="card pad mpace">'+
-      '<div class="inrow"><span class="big'+(p.spent>p.budget+0.004?' neg':'')+'">'+cu('m-mon',p.spent,'big')+'</span><span class="rv">of '+money(p.budget,0)+'</span></div>'+
-      '<div class="pbar'+(diff>0.5?' over':'')+'" role="img" aria-label="'+esc(money(p.spent))+' spent. By today you’d be at '+esc(money(p.pace,0))+'"><i style="width:'+pct(p.spent)+'%"></i><b style="left:'+pct(p.pace)+'%"></b></div>'+
-      '<p class="note '+(diff>0.5?'warn':'good')+'">'+(Math.abs(diff)<=0.5?'Right on track':(diff>0?money(diff,0)+' over':money(-diff,0)+' under')+' where you’d be by today')+'</p>'+
-    '</div>',
-    meta('Day '+p.day+' of '+p.dim));
+/* the next 12 months: what you have now, plus what's left each month. Uses your own numbers if you set them,
+   otherwise the average of your last 3 months, or this month so far */
+function projNums(){
+  const P=S.get('dr:proj',{})||{},t=todayD(),y=t.getFullYear(),m=t.getMonth(),bt=billsTotal();
+  const past=[1,2,3].map(i=>monthTotals(y,m-i)),cur=monthTotals(y,m);
+  const ins=past.filter(x=>x.inn>0),sps=past.filter(x=>x.sp>0);
+  const dim=new Date(y,m+1,0).getDate(),day=t.getDate();
+  const estIn=ins.length?ins.reduce((a,x)=>a+x.inn,0)/ins.length:cur.inn;
+  const estOut=(sps.length?sps.reduce((a,x)=>a+x.sp,0)/sps.length:cur.sp/Math.max(1,day)*dim)+bt;
+  const setIn=Number(P.inn)>0,setOut=Number(P.out)>0;
+  const inM=setIn?Number(P.inn):estIn,outM=setOut?Number(P.out):estOut,save=Number(P.save)||0,net=inM-outM;
+  return {save:save,inM:inM,outM:outM,net:net,estIn:estIn,estOut:estOut,setIn:setIn,setOut:setOut,pts:Array.from({length:13},(_,i)=>save+net*i)};
+}
+function projChart(pn){
+  const W=320,H=150,PL=10,PR=10,PT=16,PB=26,v=pn.pts,neg=pn.net<-0.004;
+  let hi=Math.max.apply(null,v.concat([0])),lo=Math.min.apply(null,v.concat([0]));
+  if(hi-lo<1){hi+=100;}
+  const pad=(hi-lo)*.1;hi+=pad;if(lo<0)lo-=pad;
+  const X=i=>PL+i*(W-PL-PR)/12,Y=x=>PT+(hi-x)*(H-PT-PB)/(hi-lo);
+  const P=v.map((x,i)=>X(i).toFixed(1)+','+Y(x).toFixed(1)),base=Y(Math.max(lo,0)).toFixed(1);
+  const t=todayD(),ml=i=>i===0?'Now':label(new Date(t.getFullYear(),t.getMonth()+i,1),{month:'short'});
+  let g='';
+  if(lo<0&&hi>0)g+='<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+Y(0).toFixed(1)+'" y2="'+Y(0).toFixed(1)+'" class="zero"/>';
+  [0,3,6,9,12].forEach(i=>{g+='<line x1="'+X(i).toFixed(1)+'" x2="'+X(i).toFixed(1)+'" y1="'+PT+'" y2="'+(H-PB)+'" class="grid"/><text x="'+X(i).toFixed(1)+'" y="'+(H-7)+'" class="axis" text-anchor="'+(i===0?'start':i===12?'end':'middle')+'">'+esc(ml(i))+'</text>';});
+  const last=P[12].split(',');
+  return '<div class="pj-chart'+(neg?' neg':'')+'"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc('From '+money(pn.save,0)+' now to '+money(v[12],0)+' in 12 months')+'">'+g+
+    '<path d="M'+X(0).toFixed(1)+','+base+' L'+P.join(' L')+' L'+X(12).toFixed(1)+','+base+' Z" class="area"/><polyline points="'+P.join(' ')+'" class="line"/>'+
+    '<circle cx="'+P[0].split(',')[0]+'" cy="'+P[0].split(',')[1]+'" r="3.5" class="dot"/><circle cx="'+last[0]+'" cy="'+last[1]+'" r="5" class="dot end"/></svg></div>';
+}
+function projSec(){
+  const pn=projNums(),end=pn.pts[12],t=todayD(),when=label(new Date(t.getFullYear()+1,t.getMonth(),1),{month:'long',year:'numeric'});
+  const none=pn.inM<=0;
+  const body=none?'<div class="pad"><p class="empty" style="padding:0">Add the money you get paid, or tap Edit and put in what you usually get. Your next 12 months show up here.</p></div>':
+    '<div class="pj-top"><span class="big'+(end<-0.004?' neg':'')+'">'+cu('m-proj',end,'money0')+'</span><span class="rv">by '+esc(when)+'</span></div>'+projChart(pn)+
+    '<p class="pj-note">'+(pn.net>=0?money(pn.net,0)+' a month left over':money(-pn.net,0)+' a month more going out than coming in')+'. '+money(pn.inM,0)+' in, '+money(pn.outM,0)+' out'+(pn.save>0?', from '+money(pn.save,0)+' saved.':'.')+'</p>';
+  return sec('Next 12 months','<div class="card pj">'+body+'</div>'+(none?'':'<p class="foot">'+((pn.setIn||pn.setOut)?'Using the numbers you set.':'Worked out from what you log. Tap Edit to use your own.')+'</p>'),'<button class="act" type="button" data-act="proj-edit">Edit</button>');
+}
+
+/* everything in and out, newest first */
+function moneyFeed(from,to){
+  const a=pays().filter(p=>p.d>=from&&p.d<=to).map(p=>({io:'in',x:p,d:p.d,t:p.t||0}));
+  const b=spends().filter(s=>s.d>=from&&s.d<=to).map(s=>({io:'out',x:s,d:s.d,t:s.t||0}));
+  return a.concat(b).sort(bySort);
+}
+function feedRow(f,noDay){
+  const when=d=>noDay?'':', '+label(parseD(d));
+  if(f.io==='in'){const p=f.x;return '<button class="row" type="button" data-act="in-edit" data-id="'+esc(p.id)+'">'+icon('plus','var(--money)')+'<span class="rt"><b>'+esc(p.src||'Money in')+'</b><small>Money in'+esc(when(p.d))+'</small></span><span class="rv strong num pos">+'+money(p.a)+'</span>'+IC.chev+'</button>';}
+  const x=f.x,c=cat(x.c);
+  return '<button class="row" type="button" data-act="edit-spend" data-id="'+esc(x.id)+'">'+icon(c.id,c.c)+'<span class="rt"><b>'+esc(x.n||c.l)+'</b><small>'+esc(c.l)+esc(when(x.d))+(c.k?'':', not counted')+'</small></span><span class="rv strong num">'+money(x.a)+'</span>'+IC.chev+'</button>';
 }
 
 RENDER.push(function renderMoney(){
-  const s=settings(),wr=weekRange();
-  const wk=weekSpends().sort(bySort);
-  const counted=wk.filter(x=>counts(x.c));
-  const spent=counted.reduce((t,x)=>t+(Number(x.a)||0),0);
-  const left=s.limit-spent;
-  const t=todayD(),ms=dkey(new Date(t.getFullYear(),t.getMonth(),1));
-  const mon=spends().filter(x=>x.d>=ms);
-  const js=jobs();
-  if(!payJob||!js.find(j=>j.id===payJob))payJob=js[0]?js[0].id:null;
-  const owed=taxOwed();
-  const bills=list('dr:bills').slice().sort((a,b)=>a.d-b.d);
-  const btotal=bills.reduce((x,b)=>x+(Number(b.a)||0),0);
-  const dom=t.getDate();
-  const thisM=bills.filter(b=>b.d>=dom),nextM=bills.filter(b=>b.d<dom);
-  const next=thisM[0]||nextM[0];
+  const s=settings(),wr=weekRange(),t=todayD(),mm=moneyMonth();
+  const wk=weekSpends(),counted=wk.filter(x=>counts(x.c)),spent=cspent(wk),left=s.limit-spent;
+  const ms=dkey(new Date(t.getFullYear(),t.getMonth(),1)),me=dkey(new Date(t.getFullYear(),t.getMonth()+1,0));
+  const mon=spends().filter(x=>x.d>=ms&&x.d<=me);
+  const bills=list('dr:bills').slice().sort((a,b)=>a.d-b.d),btotal=billsTotal(),dom=t.getDate();
+  const thisM=bills.filter(b=>b.d>=dom),nextM=bills.filter(b=>b.d<dom),next=thisM[0]||nextM[0];
   const dueIn=b=>{const y=t.getFullYear(),m=t.getMonth()+(b.d>=dom?0:1);const last=new Date(y,m+1,0).getDate();return dayDiff(t,new Date(y,m,Math.min(b.d,last)));};
   const dueWord=n=>n===0?'today':n===1?'tomorrow':'in '+n+' days';
   const billRow=b=>'<div class="row'+(b===next?' next':'')+'"><span class="dayb"><b>'+b.d+'</b><small>'+ord(b.d).slice(String(b.d).length)+'</small></span><span class="rt"><b>'+esc(b.n)+'</b>'+(b===next?'<small>Next up, '+dueWord(dueIn(b))+'</small>':'')+'</span><span class="rv num">'+money(b.a)+'</span></div>';
   const monthName=off=>label(new Date(t.getFullYear(),t.getMonth()+off,1),{month:'long'});
-  const tp=s.taxTarget>0?Math.min(100,s.taxPot/s.taxTarget*100):0;
-  const wl=label(wr[2],{weekday:'short',day:'numeric',month:'short'})+' to '+label(wr[3],{weekday:'short',day:'numeric',month:'short'});
   const denom=Math.max(s.limit,spent)||1;
   const segs=CATS.filter(c=>c.k).map(c=>({c:c,a:counted.filter(x=>x.c===c.id).reduce((a,x)=>a+(Number(x.a)||0),0)})).filter(x=>x.a>0).sort((a,b)=>b.a-a.a);
   const resets=label(addDays(wr[3],1),{weekday:'long'});
+  const feed=moneyFeed(ms,me);
+  const hasIn=mm.inn>0;
 
   $('#v-money').innerHTML=
-    lt('Money',esc(wl))+
-    '<div class="mhero">'+
-      '<span class="lbl">Left this week</span>'+
-      '<span class="big'+(left<0?' neg':'')+'">'+cu('m-left',left,'big')+'</span>'+
-      '<span class="pace'+(left<-0.004?' neg':'')+'">'+esc(perDayLine(left))+'</span>'+
-      '<div class="meter" role="img" aria-label="'+esc(money(spent))+' of '+esc(money(s.limit,0))+' spent">'+segs.map(x=>'<i style="width:'+(x.a/denom*100).toFixed(2)+'%;background:'+x.c.c+'"></i>').join('')+'</div>'+
-      '<div class="inrow"><span class="rv">'+money(spent)+' of '+money(s.limit,0)+' spent</span><span class="rv">Resets '+esc(resets)+'</span></div>'+
-      (segs.length?'<div class="keys">'+segs.map(x=>'<span style="--c:'+x.c.c+'"><i></i>'+esc(x.c.l)+' '+esc(money(x.a))+'</span>').join('')+'</div>':'')+
+    lt('Money',esc(mm.name))+
+    '<div class="card mh">'+
+      '<span class="lbl">'+(hasIn?'Left this month':'Out this month')+'</span>'+
+      '<span class="big'+(hasIn&&mm.left<-0.004?' neg':'')+'">'+cu('m-left',hasIn?mm.left:mm.out,'big')+'</span>'+
+      '<div class="mh-io"><div><small>In</small><b class="num pos">'+money(mm.inn)+'</b><span>'+(mm.n?plural(mm.n,'payment'):'Nothing yet')+'</span></div>'+
+        '<div><small>Out</small><b class="num">'+money(mm.out)+'</b><span>'+money(mm.sp,0)+' spent, '+money(mm.bills,0)+' bills</span></div></div>'+
+      '<div class="acts"><button class="btn go" type="button" data-act="in-add" style="--c:var(--money)">'+IC.plus+'Money in</button><button class="btn tinted" type="button" data-act="add-spend">'+IC.minus+'Money out</button></div>'+
+      (hasIn?'':'<p class="note muted">Add what you get paid to see what’s left.</p>')+
     '</div>'+
-    '<div class="qas qadd" role="group" aria-label="Add a spend">'+['food','takeaway','fun','bits'].map(id=>{const c=cat(id);return '<button class="qa" type="button" data-act="add-spend" data-cat="'+id+'">'+icon(id,c.c)+esc(c.l)+'</button>';}).join('')+'</div>'+
-    monthSec()+
+    sec('This week',
+      '<div class="card pad wkc"><div class="inrow"><span class="big'+(left<0?' neg':'')+'">'+moneyParts(left)+'</span><span class="rv">left of '+money(s.limit,0)+'</span></div>'+
+        '<div class="meter" role="img" aria-label="'+esc(money(spent))+' of '+esc(money(s.limit,0))+' spent">'+segs.map(x=>'<i style="width:'+(x.a/denom*100).toFixed(2)+'%;background:'+x.c.c+'"></i>').join('')+'</div>'+
+        '<div class="inrow"><span class="pace'+(left<-0.004?' neg':'')+'">'+esc(perDayLine(left))+'</span><span class="rv">Resets '+esc(resets)+'</span></div></div>'+
+      '<div class="qas qadd" role="group" aria-label="Add a spend">'+['food','takeaway','fun','bits'].map(id=>{const c=cat(id);return '<button class="qa" type="button" data-act="add-spend" data-cat="'+id+'">'+icon(id,c.c)+esc(c.l)+'</button>';}).join('')+'</div>',
+      meta(esc(label(wr[2],{weekday:'short',day:'numeric'}))+' to '+esc(label(wr[3],{weekday:'short',day:'numeric'}))))+
+    projSec()+
     sec('Debts',debtsRow())+
-    sec('This week',wk.length?'<div class="card list icons">'+wk.map(x=>{const c=cat(x.c);return '<button class="row" type="button" data-act="edit-spend" data-id="'+esc(x.id)+'">'+icon(c.id,c.c)+'<span class="rt"><b>'+esc(x.n||c.l)+'</b><small>'+esc(c.l)+', '+esc(label(parseD(x.d)))+(c.k?'':', not counted')+'</small></span><span class="rv strong num">'+money(x.a)+'</span>'+IC.chev+'</button>';}).join('')+'</div><p class="foot">Fuel doesn’t count towards your weekly limit. Tap a spend to change it.</p>':'<div class="card"><p class="empty">Nothing logged this week yet. Tap Add spend after you buy something.</p></div>',wk.length?meta(wk.length+' logged'):'')+
-    sec('Spending','<div class="segc" role="group" aria-label="Range"><button type="button" data-act="stat-range" data-r="week" aria-pressed="'+(statRange==='week')+'">This week</button><button type="button" data-act="stat-range" data-r="month" aria-pressed="'+(statRange==='month')+'">'+esc(label(t,{month:'long'}))+'</button></div><div class="card">'+catBars(statRange==='week'?wk:mon)+'</div>')+
+    sec('Spending','<div class="segc" role="group" aria-label="Range"><button type="button" data-act="stat-range" data-r="week" aria-pressed="'+(statRange==='week')+'">This week</button><button type="button" data-act="stat-range" data-r="month" aria-pressed="'+(statRange==='month')+'">'+esc(mm.name)+'</button></div><div class="card">'+catBars(statRange==='week'?wk:mon)+'</div>')+
+    sec('Recent',feed.length?'<div class="card list icons">'+feed.slice(0,5).map(f=>feedRow(f)).join('')+'</div>'+(feed.length>5?'<a class="btn plain seeall" href="#money/all">See all '+feed.length+'</a>':'<p class="foot">Tap one to change it.</p>'):'<div class="card"><p class="empty">Nothing logged this month yet.</p></div>')+
     sec('Bills',bills.length?'<div class="card list bills">'+
       (thisM.length?(nextM.length?'<div class="mhead">Rest of '+esc(monthName(0))+'</div>':'')+thisM.map(billRow).join(''):'')+
       (nextM.length?'<div class="mhead">'+esc(monthName(1))+'</div>'+nextM.map(billRow).join(''):'')+
-      '</div><p class="foot">'+money(btotal)+' a month.</p>':'<div class="card"><p class="empty">No bills yet. Add them in Settings.</p></div>','<button class="act" type="button" data-act="settings">Edit</button>');
+      '</div><p class="foot">'+money(btotal)+' a month.</p>':'<div class="card"><p class="empty">No bills yet. Add them in Settings.</p></div>','<button class="act" type="button" data-act="settings">Edit</button>')+
+    sec('Learn','<a class="card row learnrow" href="#money/learn">'+icon('cap','var(--money)')+'<span class="rt"><b>Money basics</b><small>Short reads, and ideas for investing</small></span>'+IC.chev+'</a>');
 });
 
-function renderPayOut(){
-  const el=$('#pay-out');if(!el)return;
-  const a=num(($('#pay-amt')||{}).value);
-  const j=jobs().find(x=>x.id===payJob);
-  if(!Number.isFinite(a)||a<=0||!j){el.innerHTML='<p class="rv" style="margin:0;text-align:center;white-space:normal">Type the pay to see where it goes.</p>';return;}
-  const sp=splitFor(a,j.se);
-  const parts=(j.se?[[sp.tax,'var(--purple)']]:[]).concat(sp.rows.map((r,i)=>[r[1],SPLIT_C[i]]));
-  el.innerHTML='<div class="stack" style="gap:10px"><div class="meter tall">'+parts.map(p=>'<i style="width:'+(p[0]/a*100).toFixed(2)+'%;background:'+p[1]+'"></i>').join('')+'</div>'+
-    '<ul class="split">'+(j.se?'<li><span><i style="--c:var(--purple)"></i>Tax pot (30%)</span><b>'+money(sp.tax)+'</b></li>':'<li><span>Tax</span><b>Already taken</b></li>')+sp.rows.map((r,i)=>'<li><span><i style="--c:'+SPLIT_C[i]+'"></i>'+r[0]+'</span><b>'+money(r[1])+'</b></li>').join('')+'</ul></div>';
-}
+/* this month, every entry */
+PAGES.push({re:/^money\/all$/,title:()=>label(todayD(),{month:'long'}),parent:'money',render:()=>{
+  const t=todayD(),ms=dkey(new Date(t.getFullYear(),t.getMonth(),1)),me=dkey(new Date(t.getFullYear(),t.getMonth()+1,0)),feed=moneyFeed(ms,me);
+  if(!feed.length)return '<div class="card"><p class="empty">Nothing logged this month yet.</p></div>';
+  const days=[];feed.forEach(f=>{const l=days[days.length-1];if(l&&l.d===f.d)l.f.push(f);else days.push({d:f.d,f:[f]});});
+  return days.map(g=>sec(esc(label(parseD(g.d),{weekday:'long',day:'numeric',month:'long'})),'<div class="card list icons">'+g.f.map(f=>feedRow(f,true)).join('')+'</div>')).join('')+'<p class="foot">Tap one to change or delete it.</p>';
+}});
 
-/* add / edit spend sheet */
-function workRow(){
-  const np=nextPays()[0],t=todayD(),ms=dkey(new Date(t.getFullYear(),t.getMonth(),1));
-  const n=shifts().filter(x=>x.d>=ms).length;
-  return '<a class="card row" href="#money/work">'+icon('van','var(--work)')+'<span class="rt"><b>Shifts, mileage and pay days</b><small>'+(np?esc(np.job)+' pays '+esc(np.when.toLowerCase()==='today'?'today':(np.when==='Tomorrow'?'tomorrow':np.when)):'No pay days set')+'. '+plural(n,'shift')+' this month.</small></span>'+IC.chev+'</a>';
-}
+/* add / edit a spend (money out) */
 function spendSheet(item,src){
   const c=item?item.c:spCat;
   openSheet({
-    title:item?'Edit Spend':'Add Spend',
+    title:item?'Edit money out':'Money out',
     action:item?['Save','spend-save',item.id]:['Add','spend-save'],
     focus:item?null:'#sp-amt',
     body:
       '<div class="amt"><span>£</span><input id="sp-amt" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Amount in pounds" value="'+(item?esc(Number(item.a).toFixed(2)):'')+'"></div>'+
       '<div class="cat-grid" role="group" aria-label="Category">'+CATS.map(k=>'<button type="button" class="cat" data-act="sp-cat" data-cat="'+k.id+'" aria-pressed="'+(k.id===c)+'" style="--c:'+k.c+'">'+icon(k.id,k.c)+k.l+'</button>').join('')+'</div>'+
-      '<div class="card list"><div class="row"><input class="in" id="sp-note" style="background:none;padding:0" maxlength="60" placeholder="Note, like Lidl or Five Guys" autocomplete="off" value="'+(item?esc(item.n||''):'')+'"></div><div class="row inrow"><label for="sp-date">Day</label><input type="date" id="sp-date" class="in" style="width:auto;padding:7px 11px" value="'+(item?esc(item.d):dkey())+'"></div></div>'+
+      '<div class="card list"><div class="row"><input class="in" id="sp-note" style="background:none;padding:0" maxlength="60" placeholder="Note, like the shop" autocomplete="off" value="'+(item?esc(item.n||''):'')+'"></div><div class="row inrow"><label for="sp-date">Day</label><input type="date" id="sp-date" class="in" style="width:auto;padding:7px 11px" value="'+(item?esc(item.d):dkey())+'"></div></div>'+
       '<p class="foot">Fuel doesn’t count towards your weekly limit.</p>'+
-      (item?'<button class="btn danger" type="button" data-act="spend-del" data-id="'+esc(item.id)+'">Delete Spend</button>':'')
+      (item?'<button class="btn danger" type="button" data-act="spend-del" data-id="'+esc(item.id)+'">Delete</button>':'')
   },src);
   spCat=c;
   fitAmt($('#sp-amt'));
@@ -167,48 +183,78 @@ ACTS['spend-save']=el=>{
     const before=Object.assign({},arr[i]);
     arr[i]=Object.assign({},arr[i],{a:round2(a),c:spCat,n:n,d:isoOK(d)?d:arr[i].d});
     S.set('dr:spends',arr);closeSheet();haptic();renderAll();
-    toast('Spend updated',()=>{const a2=spends();const j=a2.findIndex(x=>x.id===id);if(j>-1){a2[j]=before;S.set('dr:spends',a2);}});
+    toast('Updated',()=>{const a2=spends();const j=a2.findIndex(x=>x.id===id);if(j>-1){a2[j]=before;S.set('dr:spends',a2);}});
     return;
   }
   const item={id:uid(),d:isoOK(d)?d:dkey(),a:round2(a),c:spCat,n:n,t:Date.now()};
   arr.push(item);S.set('dr:spends',arr);closeSheet();haptic();renderAll();
   const left=settings().limit-weekSpent();
-  toast(money(item.a)+' added'+(counts(item.c)?'. '+money(left)+' left':''),()=>{S.set('dr:spends',spends().filter(x=>x.id!==item.id));});
+  toast(money(item.a)+' out'+(counts(item.c)?'. '+money(left)+' left this week':''),()=>{S.set('dr:spends',spends().filter(x=>x.id!==item.id));});
 };
 ACTS['spend-del']=el=>{
   const arr=spends(),item=arr.find(x=>x.id===el.dataset.id);
   S.set('dr:spends',arr.filter(x=>x.id!==el.dataset.id));closeSheet();renderAll();
   if(item)toast('Deleted '+money(item.a),()=>{const a2=spends();a2.push(item);S.set('dr:spends',a2);});
 };
-ACTS['stat-range']=el=>{statRange=el.dataset.r==='month'?'month':'week';renderAll();};
-ACTS['pay-job']=el=>{payJob=el.dataset.id;$$('[data-act="pay-job"]').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));renderPayOut();};
-ACTS['pay-save']=()=>{
-  const a=num($('#pay-amt').value);
-  const j=jobs().find(x=>x.id===payJob);
-  if(!Number.isFinite(a)||a<=0){toast('Type the pay first.');$('#pay-amt').focus();return;}
-  if(!j){toast('Pick who paid you.');return;}
-  const sp=splitFor(a,j.se);
-  const item={id:uid(),d:dkey(),src:j.n,se:!!j.se,a:round2(a),tax:sp.tax,moved:!j.se};
-  const arr=pays();arr.push(item);S.set('dr:pays',arr);
-  closeSheet();haptic();renderAll();
-  toast('Saved '+money(item.a)+' from '+j.n,()=>{S.set('dr:pays',pays().filter(x=>x.id!==item.id));});
-};
-ACTS['tax-moved']=()=>{
-  const owed=round2(taxOwed());if(owed<=0)return;
-  const before=pays(),s=settings();
-  S.set('dr:pays',before.map(p=>Object.assign({},p,{moved:true})));
-  saveSettings({taxPot:round2(s.taxPot+owed)});
-  haptic();renderAll();
-  toast('Tax pot now '+money(s.taxPot+owed),()=>{S.set('dr:pays',before);saveSettings({taxPot:s.taxPot});});
-};
+ACTS['stat-range']=el=>{statRange=el.dataset.r==='week'?'week':'month';renderAll();};
 
-ACTS['pay-sheet']=el=>{
-  const js=jobs();if(!js.length){openSettings(el);return;}
-  if(el&&el.dataset.job)payJob=el.dataset.job;
-  if(!payJob||!js.find(j=>j.id===payJob))payJob=js[0].id;
-  openSheet({title:'Log Pay',action:['Save','pay-save'],focus:'#pay-amt',body:
-    '<div class="amt"><span>£</span><input id="pay-amt" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Pay amount"></div>'+
-    '<div class="chips wrap" role="group" aria-label="Who paid">'+js.map(j=>'<button type="button" class="chip" data-act="pay-job" data-id="'+esc(j.id)+'" aria-pressed="'+(j.id===payJob)+'">'+esc(j.n)+'</button>').join('')+'</div>'+
-    '<div id="pay-out"></div>'},el);
-  fitAmt($('#pay-amt'));renderPayOut();
+/* add / edit money in */
+function inSources(){const o=[];pays().slice().sort(bySort).forEach(p=>{const s=String(p.src||'').trim();if(s&&o.indexOf(s)<0)o.push(s);});return o.slice(0,4);}
+function inSheet(item,src){
+  const srcs=inSources(),cur=item?String(item.src||''):(srcs[0]||'');
+  openSheet({
+    title:item?'Edit money in':'Money in',
+    action:item?['Save','in-save',item.id]:['Add','in-save'],
+    focus:item?null:'#in-amt',
+    body:
+      '<div class="amt amt-in"><span>£</span><input id="in-amt" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Amount in pounds" value="'+(item?esc(Number(item.a).toFixed(2)):'')+'"></div>'+
+      (srcs.length?'<div class="chips wrap" role="group" aria-label="From">'+srcs.map(x=>'<button type="button" class="chip" data-act="in-src" data-s="'+esc(x)+'" aria-pressed="'+(x===cur)+'">'+esc(x)+'</button>').join('')+'</div>':'')+
+      '<div class="card list"><div class="row"><input class="in" id="in-src" style="background:none;padding:0" maxlength="40" placeholder="From, like wages or a sale" autocomplete="off" value="'+esc(cur)+'"></div><div class="row inrow"><label for="in-date">Day</label><input type="date" id="in-date" class="in" style="width:auto;padding:7px 11px" value="'+(item?esc(item.d):dkey())+'"></div></div>'+
+      (item?'<button class="btn danger" type="button" data-act="in-del" data-id="'+esc(item.id)+'">Delete</button>':'')
+  },src);
+  fitAmt($('#in-amt'));
+}
+ACTS['in-add']=el=>inSheet(null,el);
+ACTS['in-edit']=el=>{const it=pays().find(x=>x.id===el.dataset.id);if(it)inSheet(it,el);};
+ACTS['in-src']=el=>{$('#in-src').value=el.dataset.s;$$('[data-act="in-src"]').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));};
+ACTS['in-save']=el=>{
+  const a=num($('#in-amt').value);
+  if(!Number.isFinite(a)||a<=0){toast('Type an amount first.');$('#in-amt').focus();return;}
+  const d=($('#in-date').value||'').slice(0,10),from=($('#in-src').value||'').trim().slice(0,40);
+  const arr=pays(),id=el.dataset.id;
+  if(id){
+    const i=arr.findIndex(x=>x.id===id);if(i<0)return;
+    const before=Object.assign({},arr[i]);
+    arr[i]=Object.assign({},arr[i],{a:round2(a),src:from,d:isoOK(d)?d:arr[i].d});
+    S.set('dr:pays',arr);closeSheet();haptic();renderAll();
+    toast('Updated',()=>{const a2=pays();const j=a2.findIndex(x=>x.id===id);if(j>-1){a2[j]=before;S.set('dr:pays',a2);}});
+    return;
+  }
+  const item={id:uid(),d:isoOK(d)?d:dkey(),a:round2(a),src:from,t:Date.now()};
+  arr.push(item);S.set('dr:pays',arr);closeSheet();haptic();renderAll();
+  toast(money(item.a)+' in. '+money(moneyMonth().left)+' left this month',()=>{S.set('dr:pays',pays().filter(x=>x.id!==item.id));});
+};
+ACTS['in-del']=el=>{
+  const arr=pays(),item=arr.find(x=>x.id===el.dataset.id);
+  S.set('dr:pays',arr.filter(x=>x.id!==el.dataset.id));closeSheet();renderAll();
+  if(item)toast('Deleted '+money(item.a),()=>{const a2=pays();a2.push(item);S.set('dr:pays',a2);});
+};
+document.addEventListener('input',e=>{if(e.target.id==='in-amt')fitAmt(e.target);});
+
+/* your own numbers for the 12-month line */
+ACTS['proj-edit']=el=>{
+  const P=S.get('dr:proj',{})||{},pn=projNums();
+  const v=x=>Number(x)>0?esc(round2(Number(x))):'';
+  openSheet({title:'Your numbers',action:['Save','proj-save'],body:
+    '<div class="card list"><div class="row inrow"><label for="pj-save">Saved now</label><input class="in dbin" id="pj-save" inputmode="decimal" placeholder="£0" value="'+v(P.save)+'" autocomplete="off"></div>'+
+    '<div class="row inrow"><label for="pj-in">Money in a month</label><input class="in dbin" id="pj-in" inputmode="decimal" placeholder="'+esc(money(pn.estIn,0))+'" value="'+v(P.inn)+'" autocomplete="off"></div>'+
+    '<div class="row inrow"><label for="pj-out">Money out a month</label><input class="in dbin" id="pj-out" inputmode="decimal" placeholder="'+esc(money(pn.estOut,0))+'" value="'+v(P.out)+'" autocomplete="off"></div></div>'+
+    '<p class="foot">Leave in or out empty to use what you log. Out includes your bills.</p>'},el);
+};
+ACTS['proj-save']=()=>{
+  const g=id=>{const n=num($(id).value);return Number.isFinite(n)&&n>0?round2(n):0;};
+  const before=S.get('dr:proj',null);
+  S.set('dr:proj',{save:g('#pj-save'),inn:g('#pj-in'),out:g('#pj-out')});
+  closeSheet();haptic();renderAll();
+  toast('Saved',()=>{if(before)S.set('dr:proj',before);else S.del('dr:proj');});
 };

@@ -1,3 +1,3 @@
 # Rounds
 
-A personal growth app for daily routines, spending, training, work and habits. Everything you log stays on your own phone.
+A personal phone app for routines, money, the gym, yoga and a diary. Everything you log stays on your own phone.
