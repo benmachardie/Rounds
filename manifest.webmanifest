@@ -1,7 +1,7 @@
 {
   "name": "Rounds",
   "short_name": "Rounds",
-  "description": "Routines, money, gym, yoga and breathing.",
+  "description": "Routines, to-dos, money, gym, yoga and a diary.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

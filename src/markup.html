@@ -1,0 +1,30 @@
+<div id="sky" aria-hidden="true"></div>
+<header class="nav" id="nav"><div class="nav-in"><div class="nav-l" id="nav-l"></div><div class="nav-t" id="nav-t" aria-hidden="true">Today</div><div class="nav-r" id="nav-r"></div></div></header>
+<main class="app" id="app">
+  <section class="view" id="v-today" aria-label="Today"></section>
+  <section class="view" id="v-money" aria-label="Money" hidden></section>
+  <section class="view" id="v-gym" aria-label="Gym" hidden></section>
+  <section class="view" id="v-yoga" aria-label="Yoga" hidden></section>
+  <section class="view" id="v-diary" aria-label="Diary" hidden></section>
+  <section class="view" id="v-page" hidden></section>
+</main>
+<nav class="tabbar" id="tabbar" aria-label="Sections">
+  <div class="tabbar-in" id="tabbar-in">
+    <span class="blob" id="blob" aria-hidden="true"></span>
+    <a href="#today" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M12 2.3v2.2M12 19.5v2.2M2.3 12h2.2M19.5 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M5.1 18.9l1.6-1.6M17.3 6.7l1.6-1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Today</span></a>
+    <a href="#money" data-tab="money"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="tb-pound"><rect width="24" height="24" fill="#fff"/><path d="M14.4 8.4a2.3 2.3 0 0 0-4.2 1.3c0 1.9.9 2.6.9 4.3 0 1-.5 1.8-1.5 2.4h5.6M8.9 12.6h4.4" fill="none" stroke="#000" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><circle cx="12" cy="12" r="10" fill="currentColor" mask="url(#tb-pound)"/></svg><span>Money</span></a>
+    <a href="#gym" data-tab="gym"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="1.5" y="9" width="2.5" height="6" rx="1"/><rect x="4.5" y="6.5" width="3.2" height="11" rx="1.2"/><rect x="7.7" y="10.9" width="8.6" height="2.2" rx="1"/><rect x="16.3" y="6.5" width="3.2" height="11" rx="1.2"/><rect x="20" y="9" width="2.5" height="6" rx="1"/></svg><span>Gym</span></a>
+    <a href="#yoga" data-tab="yoga"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="4.3" r="2.3"/><path d="M12 7.6c-1.3 0-2.3.8-2.5 2l-.5 3.1-3.3-2.2a1.15 1.15 0 0 0-1.3 1.9l4.6 3.1c.6.4 1.4.1 1.6-.6L12 12.6l1.4 2.3c.2.7 1 1 1.6.6l4.6-3.1a1.15 1.15 0 0 0-1.3-1.9l-3.3 2.2-.5-3.1c-.2-1.2-1.2-2-2.5-2z"/><path d="M3.6 18.4c0-1 .9-1.8 1.9-1.6l6.5 1 6.5-1c1-.2 1.9.6 1.9 1.6 0 .8-.6 1.5-1.4 1.6l-7 .9-7-.9c-.8-.1-1.4-.8-1.4-1.6z"/></svg><span>Yoga</span></a>
+    <a href="#diary" data-tab="diary"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="tb-book"><rect width="24" height="24" fill="#fff"/><path d="M8.7 3v18M12 8.2h4.6M12 11.8h4.6" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round"/></mask></defs><rect x="4.2" y="2.4" width="15.6" height="19.2" rx="2.8" fill="currentColor" mask="url(#tb-book)"/></svg><span>Diary</span></a>
+  </div>
+</nav>
+<div class="sheet-wrap" id="sheet" hidden>
+  <div class="sheet-bg" data-act="sheet-close"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">
+    <div class="grabber" aria-hidden="true"></div>
+    <div class="sheet-h"><div class="l" id="sheet-l"></div><div class="t" id="sheet-t"></div><div class="r" id="sheet-r"></div></div>
+    <div class="sheet-b" id="sheet-b"></div>
+  </div>
+</div>
+<div class="cover" id="cover" hidden role="dialog" aria-modal="true" aria-label="Routine"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
