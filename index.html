@@ -3007,6 +3007,8 @@ function monthTotals(y,m){
   const ins=pays().filter(p=>p.d>=a&&p.d<=b),sp=spends().filter(x=>x.d>=a&&x.d<=b);
   return {inn:ins.reduce((s,p)=>s+(Number(p.a)||0),0),n:ins.length,sp:sp.reduce((s,x)=>s+(Number(x.a)||0),0)};
 }
+/* every bill gets an id, so one can be changed on its own */
+function billList(){const b=list('dr:bills');let ch=false;b.forEach(x=>{if(x&&!x.id){x.id=uid();ch=true;}});if(ch)S.set('dr:bills',b);return b.filter(x=>x&&x.id);}
 function billsTotal(){return list('dr:bills').reduce((s,b)=>s+(Number(b.a)||0),0);}
 function moneyMonth(){
   const t=todayD(),mt=monthTotals(t.getFullYear(),t.getMonth()),bt=billsTotal();
@@ -3068,11 +3070,11 @@ RENDER.push(function renderMoney(){
   const wk=weekSpends(),counted=wk.filter(x=>counts(x.c)),spent=cspent(wk),left=s.limit-spent;
   const ms=dkey(new Date(t.getFullYear(),t.getMonth(),1)),me=dkey(new Date(t.getFullYear(),t.getMonth()+1,0));
   const mon=spends().filter(x=>x.d>=ms&&x.d<=me);
-  const bills=list('dr:bills').slice().sort((a,b)=>a.d-b.d),btotal=billsTotal(),dom=t.getDate();
+  const bills=billList().slice().sort((a,b)=>a.d-b.d),btotal=billsTotal(),dom=t.getDate();
   const thisM=bills.filter(b=>b.d>=dom),nextM=bills.filter(b=>b.d<dom),next=thisM[0]||nextM[0];
   const dueIn=b=>{const y=t.getFullYear(),m=t.getMonth()+(b.d>=dom?0:1);const last=new Date(y,m+1,0).getDate();return dayDiff(t,new Date(y,m,Math.min(b.d,last)));};
   const dueWord=n=>n===0?'today':n===1?'tomorrow':'in '+n+' days';
-  const billRow=b=>'<div class="row'+(b===next?' next':'')+'"><span class="dayb"><b>'+b.d+'</b><small>'+ord(b.d).slice(String(b.d).length)+'</small></span><span class="rt"><b>'+esc(b.n)+'</b>'+(b===next?'<small>Next up, '+dueWord(dueIn(b))+'</small>':'')+'</span><span class="rv num">'+money(b.a)+'</span></div>';
+  const billRow=b=>'<button class="row'+(b===next?' next':'')+'" type="button" data-act="bill-edit" data-id="'+esc(b.id)+'"><span class="dayb"><b>'+b.d+'</b><small>'+ord(b.d).slice(String(b.d).length)+'</small></span><span class="rt"><b>'+esc(b.n)+'</b>'+(b===next?'<small>Next up, '+dueWord(dueIn(b))+'</small>':'')+'</span><span class="rv num">'+money(b.a)+'</span>'+IC.chev+'</button>';
   const monthName=off=>label(new Date(t.getFullYear(),t.getMonth()+off,1),{month:'long'});
   const denom=Math.max(s.limit,spent)||1;
   const segs=CATS.filter(c=>c.k).map(c=>({c:c,a:counted.filter(x=>x.c===c.id).reduce((a,x)=>a+(Number(x.a)||0),0)})).filter(x=>x.a>0).sort((a,b)=>b.a-a.a);
@@ -3103,7 +3105,7 @@ RENDER.push(function renderMoney(){
     sec('Bills',bills.length?'<div class="card list bills">'+
       (thisM.length?(nextM.length?'<div class="mhead">Rest of '+esc(monthName(0))+'</div>':'')+thisM.map(billRow).join(''):'')+
       (nextM.length?'<div class="mhead">'+esc(monthName(1))+'</div>'+nextM.map(billRow).join(''):'')+
-      '</div><p class="foot">'+money(btotal)+' a month.</p>':'<div class="card"><p class="empty">No bills yet. Add them in Settings.</p></div>','<button class="act" type="button" data-act="settings">Edit</button>')+
+      '</div><p class="foot">'+money(btotal)+' a month. Tap one to change it.</p>':'<div class="card"><p class="empty">No bills yet. Add them in Settings.</p></div>','<button class="act" type="button" data-act="settings">Edit</button>')+
     sec('Learn','<a class="card row learnrow" href="#money/learn">'+icon('cap','var(--money)')+'<span class="rt"><b>Money basics</b><small>Short reads, and ideas for investing</small></span>'+IC.chev+'</a>');
 });
 
@@ -3202,7 +3204,34 @@ ACTS['in-del']=el=>{
   S.set('dr:pays',arr.filter(x=>x.id!==el.dataset.id));closeSheet();renderAll();
   if(item)toast('Deleted '+money(item.a),()=>{const a2=pays();a2.push(item);S.set('dr:pays',a2);});
 };
-document.addEventListener('input',e=>{if(e.target.id==='in-amt')fitAmt(e.target);});
+document.addEventListener('input',e=>{if(e.target.id==='in-amt'||e.target.id==='bl-amt')fitAmt(e.target);});
+
+/* change a bill: a new price, name or day */
+ACTS['bill-edit']=el=>{
+  const b=billList().find(x=>x.id===el.dataset.id);if(!b)return;
+  openSheet({title:'Edit bill',action:['Save','bill-save',b.id],body:
+    '<div class="amt"><span>£</span><input id="bl-amt" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Amount in pounds" value="'+esc(Number(b.a).toFixed(2))+'"></div>'+
+    '<div class="card list"><div class="row inrow"><label for="bl-n">Name</label><input class="in dbin" id="bl-n" maxlength="30" autocomplete="off" value="'+esc(b.n)+'"></div>'+
+    '<div class="row inrow"><label for="bl-d">Day of the month</label><input class="in dbin" id="bl-d" inputmode="numeric" maxlength="2" autocomplete="off" value="'+esc(b.d)+'"></div></div>'+
+    '<button class="btn danger" type="button" data-act="bill-remove" data-id="'+esc(b.id)+'">Delete bill</button>'},el);
+  fitAmt($('#bl-amt'));
+};
+ACTS['bill-save']=el=>{
+  const arr=billList(),i=arr.findIndex(x=>x.id===el.dataset.id);if(i<0)return;
+  const a=num($('#bl-amt').value),d=Math.round(num($('#bl-d').value)),n=($('#bl-n').value||'').trim().slice(0,30);
+  if(!Number.isFinite(a)||a<=0){toast('Type an amount first.');$('#bl-amt').focus();return;}
+  if(!n){toast('Give the bill a name.');return;}
+  if(!(d>=1&&d<=31)){toast('Pick a day from 1 to 31.');return;}
+  const before=arr.map(x=>Object.assign({},x));
+  arr[i]=Object.assign({},arr[i],{a:round2(a),n:n,d:d});S.set('dr:bills',arr);
+  closeSheet();haptic();renderAll();
+  toast(n+' is now '+money(a)+' a month',()=>S.set('dr:bills',before));
+};
+ACTS['bill-remove']=el=>{
+  const before=billList(),item=before.find(x=>x.id===el.dataset.id);
+  S.set('dr:bills',before.filter(x=>x.id!==el.dataset.id));closeSheet();renderAll();
+  if(item)toast('Deleted '+item.n,()=>S.set('dr:bills',before));
+};
 
 /* your own numbers for the 12-month line */
 ACTS['proj-edit']=el=>{

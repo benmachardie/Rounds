@@ -95,6 +95,13 @@ const ROUTES = ['#today', '#money', '#money/debts', '#money/all', '#money/learn'
   await p.click('#sheet-r [data-act="in-save"]'); await p.waitForTimeout(800);
   const pays = await ls('dr:pays');
   if (!pays || pays.length !== 5 || pays[4].src !== 'Sold a jacket') fail('money in save: ' + JSON.stringify(pays && pays[4]));
+  // a bill's price changes: tap it, type the new amount, save
+  await p.click('.bills [data-act="bill-edit"]:has-text("Gym")'); await p.waitForTimeout(700);
+  await p.fill('#bl-amt', '28.99');
+  await p.screenshot({ path: path.join(OUT, 'money-bill-edit.png') });
+  await p.click('#sheet-r [data-act="bill-save"]'); await p.waitForTimeout(800);
+  const gb = (await ls('dr:bills')).find(b => b.n === 'Gym');
+  if (!gb || gb.a !== 28.99 || gb.d !== 15) fail('bill edit: ' + JSON.stringify(gb));
   // the 12-month line: 400 saved now, plus what's left each month
   const end = await p.$eval('.pj-top .big', e => e.textContent);
   if (!/^£[\d,]+$/.test(end)) fail('projection end: ' + end);
