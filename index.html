@@ -2968,7 +2968,7 @@ const CATS=[
   {id:'fun',l:'Fun',c:'var(--purple)',k:1},
   {id:'bits',l:'Bits',c:'var(--teal)',k:1},
   {id:'other',l:'Other',c:'var(--gray)',k:1},
-  {id:'fuel',l:'Fuel',c:'var(--yellow)',k:0}
+  {id:'fuel',l:'Car and fuel',c:'var(--yellow)',k:0}
 ];
 const cat=id=>CATS.find(c=>c.id===id)||CATS[4];
 const counts=id=>!!cat(id).k;
@@ -3021,7 +3021,7 @@ function projNums(){
   const past=[1,2,3].map(i=>monthTotals(y,m-i)),cur=monthTotals(y,m);
   const ins=past.filter(x=>x.inn>0),sps=past.filter(x=>x.sp>0);
   const dim=new Date(y,m+1,0).getDate(),day=t.getDate();
-  const estIn=ins.length?ins.reduce((a,x)=>a+x.inn,0)/ins.length:cur.inn;
+  const estIn=ins.length>=2?ins.reduce((a,x)=>a+x.inn,0)/ins.length:0;
   const estOut=(sps.length?sps.reduce((a,x)=>a+x.sp,0)/sps.length:cur.sp/Math.max(1,day)*dim)+bt;
   const setIn=Number(P.inn)>0,setOut=Number(P.out)>0;
   const inM=setIn?Number(P.inn):estIn,outM=setOut?Number(P.out):estOut,save=Number(P.save)||0,net=inM-outM;
@@ -3046,7 +3046,7 @@ function projChart(pn){
 function projSec(){
   const pn=projNums(),end=pn.pts[12],t=todayD(),when=label(new Date(t.getFullYear()+1,t.getMonth(),1),{month:'long',year:'numeric'});
   const none=pn.inM<=0;
-  const body=none?'<div class="pad"><p class="empty" style="padding:0">Add the money you get paid, or tap Edit and put in what you usually get. Your next 12 months show up here.</p></div>':
+  const body=none?'<div class="pad"><p class="empty" style="padding:0">Tap Edit and put in what you usually get paid in a month. Your next 12 months show up here.</p></div>':
     '<div class="pj-top"><span class="big'+(end<-0.004?' neg':'')+'">'+cu('m-proj',end,'money0')+'</span><span class="rv">by '+esc(when)+'</span></div>'+projChart(pn)+
     '<p class="pj-note">'+(pn.net>=0?money(pn.net,0)+' a month left over':money(-pn.net,0)+' a month more going out than coming in')+'. '+money(pn.inM,0)+' in, '+money(pn.outM,0)+' out'+(pn.save>0?', from '+money(pn.save,0)+' saved.':'.')+'</p>';
   return sec('Next 12 months','<div class="card pj">'+body+'</div>'+(none?'':'<p class="foot">'+((pn.setIn||pn.setOut)?'Using the numbers you set.':'Worked out from what you log. Tap Edit to use your own.')+'</p>'),'<button class="act" type="button" data-act="proj-edit">Edit</button>');
@@ -3128,7 +3128,7 @@ function spendSheet(item,src){
       '<div class="amt"><span>£</span><input id="sp-amt" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Amount in pounds" value="'+(item?esc(Number(item.a).toFixed(2)):'')+'"></div>'+
       '<div class="cat-grid" role="group" aria-label="Category">'+CATS.map(k=>'<button type="button" class="cat" data-act="sp-cat" data-cat="'+k.id+'" aria-pressed="'+(k.id===c)+'" style="--c:'+k.c+'">'+icon(k.id,k.c)+k.l+'</button>').join('')+'</div>'+
       '<div class="card list"><div class="row"><input class="in" id="sp-note" style="background:none;padding:0" maxlength="60" placeholder="Note, like the shop" autocomplete="off" value="'+(item?esc(item.n||''):'')+'"></div><div class="row inrow"><label for="sp-date">Day</label><input type="date" id="sp-date" class="in" style="width:auto;padding:7px 11px" value="'+(item?esc(item.d):dkey())+'"></div></div>'+
-      '<p class="foot">Fuel doesn’t count towards your weekly limit.</p>'+
+      '<p class="foot">Car and fuel don’t count towards your weekly limit.</p>'+
       (item?'<button class="btn danger" type="button" data-act="spend-del" data-id="'+esc(item.id)+'">Delete</button>':'')
   },src);
   spCat=c;
@@ -3239,7 +3239,7 @@ ACTS['proj-edit']=el=>{
   const v=x=>Number(x)>0?esc(round2(Number(x))):'';
   openSheet({title:'Your numbers',action:['Save','proj-save'],body:
     '<div class="card list"><div class="row inrow"><label for="pj-save">Saved now</label><input class="in dbin" id="pj-save" inputmode="decimal" placeholder="£0" value="'+v(P.save)+'" autocomplete="off"></div>'+
-    '<div class="row inrow"><label for="pj-in">Money in a month</label><input class="in dbin" id="pj-in" inputmode="decimal" placeholder="'+esc(money(pn.estIn,0))+'" value="'+v(P.inn)+'" autocomplete="off"></div>'+
+    '<div class="row inrow"><label for="pj-in">Money in a month</label><input class="in dbin" id="pj-in" inputmode="decimal" placeholder="'+(pn.estIn>0?esc(money(pn.estIn,0)):'£0')+'" value="'+v(P.inn)+'" autocomplete="off"></div>'+
     '<div class="row inrow"><label for="pj-out">Money out a month</label><input class="in dbin" id="pj-out" inputmode="decimal" placeholder="'+esc(money(pn.estOut,0))+'" value="'+v(P.out)+'" autocomplete="off"></div></div>'+
     '<p class="foot">Leave in or out empty to use what you log. Out includes your bills.</p>'},el);
 };
